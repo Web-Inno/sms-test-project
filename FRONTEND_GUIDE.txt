@@ -1,0 +1,365 @@
+================================================================================
+LARAVEL SMS - COMPLETE FRONTEND DEVELOPER GUIDE
+================================================================================
+
+All view folders are already created under resources/views/pages/.
+Do NOT change route names or controller variable names — create the .blade.php
+files using the exact paths, form field names, and enum values listed below.
+
+
+================================================================================
+1. QUICK START & LOCAL DEVELOPMENT COMMANDS
+================================================================================
+
+1. Database setup (creates all 15 tables + seeds test accounts & sample data):
+     php artisan migrate:fresh --seed
+
+2. Run frontend assets + backend server + queue worker together:
+     composer dev
+   (Or separately: `php artisan serve` and `npm run dev`)
+
+3. Run automated backend tests:
+     php artisan test
+
+
+================================================================================
+2. TEST ACCOUNTS (Password for all: "password")
+================================================================================
+
+  Role       School ID   Email                 Password   Notes
+  ---------  ----------  --------------------  ---------  --------------------------
+  Admin      ADM001      admin@school.local    password   Redirects -> /admin/dashboard
+  Teacher    TCH001      teacher@school.local  password   Redirects -> /teacher/dashboard
+  Student    STU001      student@school.local  password   Redirects -> /student/dashboard
+
+  - Public self-registration (/register) is DISABLED (returns 404).
+  - Admin creates Teacher and Student accounts (requiring their Gmail/google_email).
+  - Newly created accounts use their School ID as initial password and have
+    must_change_password = true.
+
+
+================================================================================
+3. BLADE CONVENTIONS, LAYOUTS, FLASH MESSAGES & ERRORS
+================================================================================
+
+Existing Layouts & Components:
+  - resources/views/layouts/app.blade.php        (authenticated dashboards)
+  - resources/views/layouts/guest.blade.php      (login / 2FA / public pages)
+  - resources/views/layouts/navigation.blade.php (top navigation bar)
+  - resources/views/components/                  (buttons, inputs, labels, modals)
+
+Forms & HTTP Methods:
+  - Always include @csrf inside every <form>.
+  - For PUT / PATCH / DELETE routes, add @method('PUT'), @method('PATCH'), or
+    @method('DELETE') inside the POST form.
+
+Validation Errors & Flash Status:
+  - Display flash messages with: @if (session('status')) ... @endif
+  - Display validation errors with: @if ($errors->any()) ... @endif or @error('field')
+  - Note: Enrollment, Timetable, and Marks errors use named error bags/keys:
+      $errors->first('enrollment'), $errors->first('schedule'),
+      $errors->first('attendance'), $errors->first('marks'), $errors->first('activity')
+
+First-Login Password Change Flow:
+  - Users with must_change_password = true are automatically redirected to
+    /profile (route: profile.edit) with session('status') === 'must-change-password'.
+  - Updating password via PUT /password (route: password.update) clears this flag.
+
+Pagination:
+  - Paginated variables ($students, $courses, etc.) support {{ $items->links() }}.
+
+
+================================================================================
+4. ALLOWED ENUM VALUES (Use exact values in <select> dropdowns & badges)
+================================================================================
+
+  user.role           : admin | teacher | student
+  user.status         : active | inactive
+  delivery_mode       : in_campus | online | video
+  approval_mode       : auto | admin
+  enrollment.status   : pending | confirmed | waitlisted | rejected | cancelled | withdrawn | completed
+  session.status      : scheduled | completed | cancelled | rescheduled
+  attendance.status   : present | absent | late | excused | unmarked
+  excused_counts_as   : exclude | present | absent
+  video.status        : not_started | in_progress | completed | overdue
+  exam_type           : quiz | midterm | final | assignment | practical
+  exam.status         : draft | submitted | verified | published
+  result_status       : pass | fail | absent
+  post.type           : announcement | news
+  visibility          : public | private
+  audience_type       : all | students | teachers | batch | course_offering | class_section
+  priority            : normal | high | urgent
+  activity.stage      : pre | post
+  target_audience     : all | students | teachers
+  material_type       : pdf | document | link | classroom_post
+  contact.status      : new | in_progress | resolved | spam
+  provider            : google_classroom | google_drive
+
+
+================================================================================
+5. AUTHENTICATION, TWO-STEP OTP & NOTIFICATIONS
+================================================================================
+
+[Login Page]
+  File   : resources/views/auth/login.blade.php (already exists)
+  Route  : GET /login  (name: login)
+  Submit : POST /login
+  Action : Change the email input to name="school_id" (backend LoginRequest
+           accepts either school_id or email + password).
+
+[Role Redirect]
+  Route  : GET /dashboard (name: dashboard)
+  Action : Automatically redirects to admin.dashboard, teacher.dashboard, or
+           student.dashboard based on logged-in user's role.
+
+[Two-Step OTP Challenge]
+  File   : resources/views/pages/client/features/auth/two_factor_challenge.blade.php
+  Route  : GET /two-factor-challenge  (name: two-factor.login)
+  Submit : POST /two-factor-challenge (name: two-factor.verify)
+           Field: code (required, 6 digits)
+  Resend : POST /two-factor-challenge/resend (name: two-factor.resend)
+  Toggle : POST /two-factor/toggle (name: two-factor.toggle) [authenticated]
+
+[In-App Notifications (All Authenticated Users)]
+  File   : resources/views/pages/client/features/notifications/index.blade.php
+  Route  : GET /notifications  (name: notifications.index)
+  Data   : $notifications (paginated DatabaseNotification; $n->data['message'], $n->read_at)
+  Read   : POST /notifications/{id}/read (name: notifications.read)
+  ReadAll: POST /notifications/read-all  (name: notifications.read-all)
+
+
+================================================================================
+6. PUBLIC WEBSITE (No Login Required)
+   Folder: resources/views/pages/client/features/public/
+================================================================================
+
+1. Home / Landing Page
+   File  : home.blade.php (currently falls back to welcome.blade.php until created)
+   Route : GET /  (name: public.home)
+   Data  : $posts, $activities, $achievements
+
+2. Courses Catalog
+   File  : courses.blade.php
+   Route : GET /courses  (name: public.courses)
+   Data  : $courses (paginated, with ->level)
+
+3. Teachers Directory
+   File  : teachers.blade.php
+   Route : GET /teachers  (name: public.teachers)
+   Data  : $teachers (paginated, with ->user)
+
+4. Public Activities (Post-activity outcomes & public events)
+   File  : activities.blade.php
+   Route : GET /activities  (name: public.activities)
+   Data  : $activities (paginated, public & published only)
+
+5. Public Achievements
+   File  : achievements.blade.php
+   Route : GET /achievements  (name: public.achievements)
+   Data  : $achievements (paginated, public & published only)
+
+6. Public News & Announcements
+   File  : news.blade.php
+   Route : GET /news  (name: public.news)
+   Data  : $posts (paginated, public & published only)
+
+7. CMS Static Pages (about-us, history, contact)
+   File  : page.blade.php
+   Route : GET /pages/{slug}  (name: public.page)
+   Data  : $page (CmsPage: title, content, meta_description)
+
+8. FAQs Page
+   File  : faqs.blade.php
+   Route : GET /faqs  (name: public.faqs)
+   Data  : $faqs (published Faqs grouped by category)
+
+9. Contact Us Page & Form
+   File  : contact.blade.php
+   Route : GET /contact  (name: public.contact)
+   Data  : $page (contact CmsPage or null), $faqs (top 6 Faqs)
+   Submit: POST /contact  (name: public.contact.store, rate-limited 5/min)
+           Fields: name, email, phone (optional), subject, message
+
+
+================================================================================
+7. TEACHER PORTAL (Middleware: auth, active, role:teacher, password.changed)
+   Folder: resources/views/pages/client/features/teacher/
+================================================================================
+
+1. Teacher Dashboard
+   File  : dashboard/index.blade.php
+   Route : GET /teacher/dashboard  (name: teacher.dashboard)
+   Data  : $teacher, $todaySessions, $assignedSections
+
+2. Attendance Session List
+   File  : attendance/index.blade.php
+   Route : GET /teacher/attendance  (name: teacher.attendance.index)
+   Data  : $sessions (paginated)
+
+3. Take Roll Call (In-campus / Online)
+   File  : attendance/show.blade.php
+   Route : GET /teacher/attendance/{session}  (name: teacher.attendance.show)
+   Data  : $session, $roster (confirmed Enrollments), $existing (keyed by student_id)
+   Save  : POST /teacher/attendance/{session} (name: teacher.attendance.store)
+           Fields: records[][student_id], records[][status], records[][notes]
+           Rules : Blocked for cancelled/future sessions & past edit window.
+
+4. Examinations List
+   File  : examinations/index.blade.php
+   Route : GET /teacher/examinations  (name: teacher.examinations.index)
+   Data  : $examinations (paginated)
+
+5. Enter / Submit Marks
+   File  : examinations/show.blade.php
+   Route : GET /teacher/examinations/{examination}  (name: teacher.examinations.show)
+   Data  : $examination (with classSection.enrollments.student.user, results)
+   Save  : POST /teacher/examinations/{examination} (name: teacher.examinations.store)
+           Fields: marks[][student_id], marks[][obtained_marks], marks[][is_absent],
+                   marks[][remarks], submit_for_review (optional boolean)
+
+6. Weekly Timetable & Upcoming Sessions
+   File  : timetable/index.blade.php
+   Route : GET /teacher/timetable  (name: teacher.timetable.index)
+   Data  : $entries, $upcomingSessions
+
+7. Assigned Sections & Student Progress Roster
+   File  : sections/index.blade.php | GET /teacher/sections (teacher.sections.index) | Data: $sections
+   File  : sections/show.blade.php  | GET /teacher/sections/{section} (teacher.sections.show)
+           Data: $section, $roster, $progressStats (keyed by student_id: live_attendance, video_completion)
+
+8. Class Materials
+   File  : materials/index.blade.php  | GET /teacher/materials (teacher.materials.index) | Data: $materials
+   File  : materials/create.blade.php | GET /teacher/materials/create (teacher.materials.create)
+   Save  : POST /teacher/materials (teacher.materials.store)
+           Fields: class_section_id, title, description, material_type, external_url, file_path, published_at
+   Delete: DELETE /teacher/materials/{material} (teacher.materials.destroy)
+
+
+================================================================================
+8. STUDENT PORTAL (Middleware: auth, active, role:student, password.changed)
+   Folder: resources/views/pages/client/features/student/
+================================================================================
+
+1. Student Dashboard
+   File  : dashboard/index.blade.php
+   Route : GET /student/dashboard  (name: student.dashboard)
+   Data  : $student, $enrollments, $attendanceStats, $posts
+           ($attendanceStats[section_id] has 'live_percentage' & 'video_percentage')
+
+2. Browse Available Courses
+   File  : courses/index.blade.php
+   Route : GET /student/courses  (name: student.courses.index)
+   Data  : $offerings (paginated, with course, batch, sections.teachers.user)
+
+3. Course Offering Details & Enroll
+   File  : courses/show.blade.php
+   Route : GET /student/courses/{offering}  (name: student.courses.show)
+   Data  : $offering (with course, batch, sections.teachers.user)
+   Enroll: POST /student/sections/{section}/enroll  (name: student.courses.enroll)
+   Drop  : DELETE /student/enrollments/{enrollment} (name: student.enrollments.destroy)
+
+4. My Exam Results (Private to logged-in student only)
+   File  : results/index.blade.php | GET /student/results (student.results.index) | Data: $results
+   File  : results/show.blade.php  | GET /student/results/{result} (student.results.show) | Data: $result
+   Export: GET /student/results/{result}/download (student.results.download) -> CSV download
+
+5. Pre-Activity Invitations & Registration
+   File  : activities/index.blade.php
+   Route : GET /student/activities  (name: student.activities.index)
+   Data  : $activities (paginated, pre-stage only)
+   Join  : POST /student/activities/{activity}/register (name: student.activities.register)
+
+6. Video Lessons & Completion
+   File  : video_lessons/index.blade.php | GET /student/video-lessons (student.video-lessons.index) | Data: $lessons
+   File  : video_lessons/show.blade.php  | GET /student/video-lessons/{videoLesson} (student.video-lessons.show)
+           Data: $videoLesson, $progress
+   Done  : POST /student/video-lessons/{videoLesson}/complete (student.video-lessons.complete)
+           Field: checkpoint_score (optional, 0-100)
+
+7. Weekly Timetable & Upcoming Sessions
+   File  : timetable/index.blade.php
+   Route : GET /student/timetable  (name: student.timetable.index)
+   Data  : $entries, $upcomingSessions
+
+8. Class Materials
+   File  : materials/index.blade.php | GET /student/materials (student.materials.index) | Data: $materials
+   File  : materials/show.blade.php  | GET /student/materials/{material} (student.materials.show) | Data: $material
+
+
+================================================================================
+9. ADMIN PANEL (Middleware: auth, active, role:admin, password.changed)
+   Folder: resources/views/pages/admin/features/
+================================================================================
+
+[Admin Dashboard]
+  File  : dashboard/index.blade.php
+  Route : GET /admin/dashboard  (name: admin.dashboard)
+  Data  : $stats = [
+            'active_students', 'active_teachers', 'active_offerings',
+            'today_sessions', 'pending_enrollments',
+            'results_awaiting_approval', 'sync_errors'
+          ]
+
+[Standard Resource Modules]
+Each module uses standard Laravel resource routes:
+  GET    /admin/<resource>              -> index.blade.php
+  GET    /admin/<resource>/create       -> create.blade.php
+  POST   /admin/<resource>              -> store (redirect)
+  GET    /admin/<resource>/{id}         -> show.blade.php
+  GET    /admin/<resource>/{id}/edit    -> edit.blade.php
+  PUT    /admin/<resource>/{id}         -> update (redirect)
+  DELETE /admin/<resource>/{id}         -> destroy (redirect)
+
+  Module                  Folder                 Route Prefix                 Index Var      Single Var
+  ----------------------  ---------------------  ---------------------------  -------------  ------------------
+  Levels / Grades         levels/                admin.levels.*               $levels        $level
+  Batches                 batches/               admin.batches.*              $batches       $batch
+  Students                students/              admin.students.*             $students      $student
+  Teachers                teachers/              admin.teachers.*             $teachers      $teacher
+  Courses                 courses/               admin.courses.*              $courses       $course
+  Course Offerings        offerings/             admin.offerings.*            $offerings     $offering
+  Class Sections          sections/              admin.sections.*             $sections      $section
+  Enrollments             enrollments/           admin.enrollments.*          $enrollments   $enrollment
+  Timetables              timetables/            admin.timetables.*           $entries       $timetable
+  Examinations            examinations/          admin.examinations.*         $examinations  $examination
+  Posts (News/Announce)   posts/                 admin.posts.*                $posts         $post
+  Activities              activities/            admin.activities.*           $activities    $activity
+  Achievements            achievements/          admin.achievements.*         $achievements  $achievement
+  CMS Pages               cms_pages/             admin.cms-pages.*            $pages         $cmsPage
+  School Holidays         holidays/              admin.holidays.*             $holidays      $holiday
+  Attendance Policies     attendance_policies/   admin.attendance-policies.*  $policies      $attendancePolicy
+  Grade Scales            grade_scales/          admin.grade-scales.*         $scales        $gradeScale
+  Teaching Assignments    teaching_assignments/  admin.teaching-assignments.* $assignments   $teachingAssignment
+  Video Lessons           video_lessons/         admin.video-lessons.*        $lessons       $videoLesson
+  FAQs                    faqs/                  admin.faqs.*                 $faqs          $faq
+  Contact Messages        contact_messages/      admin.contact-messages.*     $messages      $contactMessage (no create/edit)
+  Class Materials         materials/             admin.materials.*            $materials     $material
+
+[Important Form Notes for Admin Modules]
+  - Students (POST /admin/students):
+      Required: school_id, name, google_email, admission_date.
+      Optional: email, level_id, batch_id, phone, temporary_password (defaults to school_id).
+  - Teachers (POST /admin/teachers):
+      Required: school_id, name, google_email, hire_date.
+      Optional: email, qualifications, specialization, is_public, temporary_password (defaults to school_id).
+  - Enrollments (PUT /admin/enrollments/{enrollment}):
+      Send action="approve", "reject", or "withdraw" (plus optional reason).
+  - Examinations (PUT /admin/examinations/{examination}):
+      Send action="publish" to verify & publish results to students.
+  - Activities Attendance (POST /admin/activities/{activity}/attendance, name: admin.activities.attendance):
+      Fields: attendance[][student_id], attendance[][attended] (boolean).
+  - Contact Messages (PUT /admin/contact-messages/{contactMessage}):
+      Send status="new|in_progress|resolved|spam" and optional admin_notes.
+  - Class Sessions:
+      GET   /admin/sessions                                (admin.sessions.index)  -> sessions/index.blade.php ($sessions)
+      GET   /admin/sessions/{session}                      (admin.sessions.show)   -> sessions/show.blade.php ($session)
+      PATCH /admin/sessions/{session}                      (admin.sessions.update) -> status, session_date, start_time, end_time, cancellation_reason
+      POST  /admin/sessions/{session}/override-attendance  (admin.sessions.override-attendance) -> student_id, status, reason (required)
+  - Reports & Logs:
+      GET  /admin/reports/progress                  (admin.reports.progress)        -> reports/progress.blade.php ($report)
+      GET  /admin/reports/audit-logs                (admin.reports.audit-logs)      -> reports/audit_logs.blade.php ($logs)
+      GET  /admin/reports/sync-logs                 (admin.reports.sync-logs)       -> reports/sync_logs.blade.php ($logs)
+      POST /admin/reports/sync-logs/{syncLog}/retry (admin.reports.sync-logs.retry)
+  - Google Integrations:
+      GET  /admin/integrations                      (admin.integrations.index)      -> integrations/index.blade.php ($integrations)
+      PUT  /admin/integrations/{provider}           (admin.integrations.update)     -> provider: google_classroom|google_drive; fields: is_active, config_json[]

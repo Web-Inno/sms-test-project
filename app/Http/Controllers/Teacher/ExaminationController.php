@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers\Teacher;
+
+use App\Enums\ExamStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Examination;
+use App\Services\ExamGradingService;
+use DomainException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ExaminationController extends Controller
+{
+    public function __construct(private readonly ExamGradingService $gradingService) {}
+
+    public function index(Request $request): View
+    {
+        $teacher = $request->user()->teacher;
+        $sectionIds = $teacher ? $teacher->classSections()->pluck('class_sections.id') : collect();
+
+        $examinations = Examination::whereIn('class_section_id', $sectionIds)
+            ->with('classSection.courseOffering.course')
+            ->latest('exam_date')
+            ->paginate(20);
+
+        return view('pages.client.features.teacher.examinations.index', compact('examinations'));
+    }
+
+    public function show(Examination $examination): View
+    {
+        $this->authorize('submitMarks', $examination);
+        $examination->load(['classSection.enrollments.student.user', 'results']);
+
+        return view('pages.client.features.teacher.examinations.show', compact('examination'));
+    }
+
+    public function store(Request $request, Examination $examination): RedirectResponse
+    {
+        $this->authorize('submitMarks', $examination);
+
+        $validated = $request->validate([
+            'marks' => ['required', 'array'],
+            'marks.*.student_id' => ['required', 'exists:students,id'],
+            'marks.*.obtained_marks' => ['nullable', 'numeric', 'min:0'],
+            'marks.*.is_absent' => ['boolean'],
+            'marks.*.remarks' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            foreach ($validated['marks'] as $entry) {
+                $this->gradingService->recordResult(
+                    $examination,
+                    (int) $entry['student_id'],
+                    isset($entry['obtained_marks']) ? (float) $entry['obtained_marks'] : null,
+                    (bool) ($entry['is_absent'] ?? false),
+                    $request->user(),
+                    $entry['remarks'] ?? null
+                );
+            }
+        } catch (DomainException $e) {
+            return back()->withErrors(['marks' => $e->getMessage()]);
+        }
+
+        if ($request->boolean('submit_for_review')) {
+            $examination->update(['status' => ExamStatus::Submitted]);
+        }
+
+        return redirect()->route('teacher.examinations.show', $examination)->with('status', 'marks-saved');
+    }
+}

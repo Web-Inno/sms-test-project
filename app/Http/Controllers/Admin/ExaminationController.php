@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Examination;
+use App\Services\ExamGradingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ExaminationController extends Controller
+{
+    public function __construct(private readonly ExamGradingService $gradingService) {}
+
+    public function index(): View
+    {
+        $examinations = Examination::with(['classSection.courseOffering.course', 'batch'])
+            ->latest('exam_date')
+            ->paginate(20);
+
+        return view('pages.admin.features.examinations.index', compact('examinations'));
+    }
+
+    public function create(): View
+    {
+        return view('pages.admin.features.examinations.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'class_section_id' => ['required', 'exists:class_sections,id'],
+            'batch_id' => ['required', 'exists:batches,id'],
+            'title' => ['required', 'string', 'max:255'],
+            'exam_type' => ['required', 'in:quiz,midterm,final,assignment,practical'],
+            'exam_date' => ['required', 'date'],
+            'max_marks' => ['required', 'numeric', 'min:1'],
+            'passing_marks' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $examination = Examination::create($validated);
+
+        return redirect()->route('admin.examinations.show', $examination)->with('status', 'examination-created');
+    }
+
+    public function show(Examination $examination): View
+    {
+        $examination->load(['classSection', 'batch', 'results.student.user']);
+
+        return view('pages.admin.features.examinations.show', compact('examination'));
+    }
+
+    public function edit(Examination $examination): View
+    {
+        return view('pages.admin.features.examinations.edit', compact('examination'));
+    }
+
+    public function update(Request $request, Examination $examination): RedirectResponse
+    {
+        if ($request->input('action') === 'publish') {
+            $this->gradingService->publish($examination, $request->user());
+
+            return redirect()->route('admin.examinations.show', $examination)->with('status', 'examination-published');
+        }
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'exam_type' => ['required', 'in:quiz,midterm,final,assignment,practical'],
+            'exam_date' => ['required', 'date'],
+            'max_marks' => ['required', 'numeric', 'min:1'],
+            'passing_marks' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $examination->update($validated);
+
+        return redirect()->route('admin.examinations.show', $examination)->with('status', 'examination-updated');
+    }
+
+    public function destroy(Examination $examination): RedirectResponse
+    {
+        $examination->delete();
+
+        return redirect()->route('admin.examinations.index')->with('status', 'examination-deleted');
+    }
+}
