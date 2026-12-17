@@ -16,8 +16,8 @@
                     @endif
                 </span>
                 <div class="flex items-center gap-4">
-                    <a href="{{ route('public.page', 'about-us') }}" class="font-medium hover:text-indigo-600 {{ $page->slug === 'about-us' ? 'text-indigo-600' : '' }}">About Us</a>
-                    <a href="{{ route('public.page', 'history') }}" class="font-medium hover:text-indigo-600 {{ $page->slug === 'history' ? 'text-indigo-600' : '' }}">School History</a>
+                    <a href="{{ route('public.about') }}" class="font-medium hover:text-indigo-600">About Us</a>
+                    <a href="{{ route('public.about') }}#history" class="font-medium hover:text-indigo-600">School History</a>
                     <a href="{{ route('public.contact') }}" class="font-medium hover:text-indigo-600">Contact Us</a>
                 </div>
             </div>

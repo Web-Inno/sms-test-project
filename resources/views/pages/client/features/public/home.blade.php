@@ -133,7 +133,7 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Excellence</span>
                         <h2 class="mt-1 text-2xl font-bold text-slate-900">Student Achievements</h2>
                     </div>
-                    <a href="{{ route('public.achievements') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">All achievements &rarr;</a>
+                    <a href="{{ route('public.about') }}#achievements" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">All achievements &rarr;</a>
                 </div>
 
                 @if ($achievements->isEmpty())

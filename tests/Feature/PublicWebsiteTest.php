@@ -14,7 +14,7 @@ use App\Models\Post;
 use App\Models\Teacher;
 use App\Models\User;
 
-it('renders all public school website pages and handles contact submissions', function () {
+it('renders all public school website pages, unified about page, and handles contact submissions', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $teacherUser = User::factory()->create(['role' => UserRole::Teacher, 'name' => 'Dr. Ada Lovelace']);
     Teacher::create([
@@ -83,6 +83,27 @@ it('renders all public school website pages and handles contact submissions', fu
         'is_published' => true,
         'published_at' => now(),
     ]);
+    CmsPage::create([
+        'slug' => 'mission',
+        'title' => 'Our Mission',
+        'content' => 'Educate every learner.',
+        'is_published' => true,
+        'published_at' => now(),
+    ]);
+    CmsPage::create([
+        'slug' => 'vision',
+        'title' => 'Our Vision',
+        'content' => 'Lead future-ready education.',
+        'is_published' => true,
+        'published_at' => now(),
+    ]);
+    CmsPage::create([
+        'slug' => 'history',
+        'title' => 'School History',
+        'content' => 'Founded in 2020.',
+        'is_published' => true,
+        'published_at' => now(),
+    ]);
 
     Faq::create([
         'category' => 'Admissions',
@@ -96,10 +117,20 @@ it('renders all public school website pages and handles contact submissions', fu
     $this->get('/courses')->assertOk()->assertSee('Foundations of Computing');
     $this->get('/teachers')->assertOk()->assertSee('Dr. Ada Lovelace');
     $this->get('/activities')->assertOk()->assertSee('Annual Science Fair');
-    $this->get('/achievements')->assertOk()->assertSee('Best Robotics Project');
     $this->get('/news')->assertOk()->assertSee('Spring Semester Open');
-    $this->get('/pages/about-us')->assertOk()->assertSee('About our school.');
-    $this->get('/faqs')->assertOk()->assertSee('How do I apply?');
+    $this->get('/about')
+        ->assertOk()
+        ->assertSee('About our school.')
+        ->assertSee('Educate every learner.')
+        ->assertSee('Lead future-ready education.')
+        ->assertSee('Founded in 2020.')
+        ->assertSee('Best Robotics Project')
+        ->assertSee('How do I apply?');
+
+    $this->get('/pages/about-us')->assertRedirect(route('public.about'));
+    $this->get('/pages/history')->assertRedirect(route('public.about').'#history');
+    $this->get('/achievements')->assertRedirect(route('public.about').'#achievements');
+    $this->get('/faqs')->assertRedirect(route('public.about').'#faqs');
     $this->get('/contact')->assertOk()->assertSee('Send Us a Message');
 
     $this->post('/contact', [

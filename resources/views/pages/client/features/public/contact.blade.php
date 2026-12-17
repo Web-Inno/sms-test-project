@@ -39,7 +39,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-slate-900">Quick Answers</h3>
-                            <a href="{{ route('public.faqs') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">All FAQs &rarr;</a>
+                            <a href="{{ route('public.about') }}#faqs" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">All FAQs &rarr;</a>
                         </div>
                         <div class="space-y-4">
                             @foreach ($faqs as $faq)

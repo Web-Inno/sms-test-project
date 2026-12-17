@@ -17,6 +17,14 @@ class SchoolHistorySeeder extends Seeder
                 'title' => 'About Us',
                 'content' => 'Welcome to our School Management System. We deliver structured in-campus, online, and video-based education.',
             ],
+            'mission' => [
+                'title' => 'Our Mission',
+                'content' => 'To provide accessible, structured, and high-quality education that bridges in-campus mentorship, live online interaction, and self-paced digital learning.',
+            ],
+            'vision' => [
+                'title' => 'Our Vision',
+                'content' => 'To empower lifelong learners and educators with transparent academic tracking, practical skills, and a supportive learning community.',
+            ],
             'history' => [
                 'title' => 'School History',
                 'content' => 'Founded to modernize academic operations and empower students and teachers with accessible learning.',

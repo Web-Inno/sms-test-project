@@ -31,9 +31,9 @@
                 <a href="mailto:admin@school.local" class="hidden sm:inline hover:text-white transition">admin@school.local</a>
             </div>
             <div class="flex items-center gap-4">
-                <a href="{{ route('public.page', 'about-us') }}" class="hover:text-white transition">About Us</a>
-                <a href="{{ route('public.page', 'history') }}" class="hover:text-white transition">History</a>
-                <a href="{{ route('public.faqs') }}" class="hover:text-white transition">FAQs</a>
+                <a href="{{ route('public.about') }}" class="hover:text-white transition">About Us</a>
+                <a href="{{ route('public.about') }}#history" class="hover:text-white transition">History</a>
+                <a href="{{ route('public.about') }}#faqs" class="hover:text-white transition">FAQs</a>
             </div>
         </div>
     </div>
@@ -65,8 +65,8 @@
                         ['route' => 'public.courses', 'label' => 'Courses'],
                         ['route' => 'public.teachers', 'label' => 'Teachers'],
                         ['route' => 'public.activities', 'label' => 'Activities'],
-                        ['route' => 'public.achievements', 'label' => 'Achievements'],
                         ['route' => 'public.news', 'label' => 'News'],
+                        ['route' => 'public.about', 'label' => 'About'],
                         ['route' => 'public.contact', 'label' => 'Contact'],
                     ];
                 @endphp
@@ -127,9 +127,10 @@
                     </a>
                 @endforeach
                 <div class="pt-2 mt-2 border-t border-slate-100 flex flex-wrap gap-2">
-                    <a href="{{ route('public.page', 'about-us') }}" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">About Us</a>
-                    <a href="{{ route('public.page', 'history') }}" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">History</a>
-                    <a href="{{ route('public.faqs') }}" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">FAQs</a>
+                    <a href="{{ route('public.about') }}#mission-vision" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">Mission &amp; Vision</a>
+                    <a href="{{ route('public.about') }}#history" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">History</a>
+                    <a href="{{ route('public.about') }}#achievements" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">Achievements</a>
+                    <a href="{{ route('public.about') }}#faqs" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600">FAQs</a>
                 </div>
             </div>
         </div>
@@ -165,17 +166,17 @@
                         <li><a href="{{ route('public.courses') }}" class="hover:text-white transition">Courses Catalog</a></li>
                         <li><a href="{{ route('public.teachers') }}" class="hover:text-white transition">Faculty Directory</a></li>
                         <li><a href="{{ route('public.activities') }}" class="hover:text-white transition">Activities &amp; Events</a></li>
-                        <li><a href="{{ route('public.achievements') }}" class="hover:text-white transition">Achievements</a></li>
+                        <li><a href="{{ route('public.news') }}" class="hover:text-white transition">News &amp; Announcements</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">School Info</h3>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">About &amp; Support</h3>
                     <ul class="space-y-2 text-sm">
-                        <li><a href="{{ route('public.page', 'about-us') }}" class="hover:text-white transition">About Us</a></li>
-                        <li><a href="{{ route('public.page', 'history') }}" class="hover:text-white transition">School History</a></li>
-                        <li><a href="{{ route('public.news') }}" class="hover:text-white transition">News &amp; Announcements</a></li>
-                        <li><a href="{{ route('public.faqs') }}" class="hover:text-white transition">FAQs</a></li>
+                        <li><a href="{{ route('public.about') }}" class="hover:text-white transition">About Us &amp; Mission</a></li>
+                        <li><a href="{{ route('public.about') }}#history" class="hover:text-white transition">School History</a></li>
+                        <li><a href="{{ route('public.about') }}#achievements" class="hover:text-white transition">Achievements</a></li>
+                        <li><a href="{{ route('public.about') }}#faqs" class="hover:text-white transition">FAQs</a></li>
                         <li><a href="{{ route('public.contact') }}" class="hover:text-white transition">Contact Us</a></li>
                     </ul>
                 </div>

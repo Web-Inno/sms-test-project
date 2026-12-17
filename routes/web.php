@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 // Public School Website Routes
 Route::name('public.')->group(function () {
     Route::get('/', [WebsiteController::class, 'index'])->name('home');
+    Route::get('/about', [WebsiteController::class, 'about'])->name('about');
     Route::get('/courses', [WebsiteController::class, 'courses'])->name('courses');
     Route::get('/teachers', [WebsiteController::class, 'teachers'])->name('teachers');
     Route::get('/activities', [WebsiteController::class, 'activities'])->name('activities');
