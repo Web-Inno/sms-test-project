@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AttendancePolicy;
+use App\Models\Batch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,9 @@ class AttendancePolicyController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.attendance_policies.create');
+        $batches = Batch::latest('start_date')->get();
+
+        return view('pages.admin.features.attendance_policies.create', compact('batches'));
     }
 
     public function store(Request $request): RedirectResponse

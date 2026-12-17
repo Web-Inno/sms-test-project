@@ -27,7 +27,12 @@ class ClassSessionController extends Controller
 
     public function show(ClassSession $session): View
     {
-        $session->load(['classSection', 'teacher.user', 'attendanceRecords.student.user']);
+        $session->load([
+            'classSection.courseOffering.course',
+            'classSection.enrollments.student.user',
+            'teacher.user',
+            'attendanceRecords.student.user',
+        ]);
 
         return view('pages.admin.features.sessions.show', compact('session'));
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
 use App\Models\SchoolHoliday;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,9 @@ class SchoolHolidayController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.holidays.create');
+        $batches = Batch::latest('start_date')->get();
+
+        return view('pages.admin.features.holidays.create', compact('batches'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -43,7 +46,9 @@ class SchoolHolidayController extends Controller
 
     public function edit(SchoolHoliday $holiday): View
     {
-        return view('pages.admin.features.holidays.edit', compact('holiday'));
+        $batches = Batch::latest('start_date')->get();
+
+        return view('pages.admin.features.holidays.edit', compact('holiday', 'batches'));
     }
 
     public function update(Request $request, SchoolHoliday $holiday): RedirectResponse

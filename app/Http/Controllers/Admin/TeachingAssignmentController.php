@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassSection;
+use App\Models\Teacher;
 use App\Models\TeachingAssignment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +23,10 @@ class TeachingAssignmentController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.teaching_assignments.create');
+        $teachers = Teacher::with('user')->where('employment_status', 'active')->get();
+        $sections = ClassSection::with('courseOffering.course')->where('is_active', true)->get();
+
+        return view('pages.admin.features.teaching_assignments.create', compact('teachers', 'sections'));
     }
 
     public function store(Request $request): RedirectResponse

@@ -7,11 +7,15 @@ use App\Enums\ExamStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\ClassSession;
+use App\Models\ContactMessage;
 use App\Models\CourseOffering;
 use App\Models\Enrollment;
 use App\Models\Examination;
+use App\Models\Post;
 use App\Models\SyncLog;
+use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\View\View;
 
@@ -29,6 +33,39 @@ class DashboardController extends Controller
             'sync_errors' => SyncLog::where('status', 'failed')->count(),
         ];
 
-        return view('pages.admin.features.dashboard.index', compact('stats'));
+        $upcomingSessions = ClassSession::with(['classSection.courseOffering.course', 'teacher.user'])
+            ->whereDate('session_date', '>=', today())
+            ->orderBy('session_date')
+            ->orderBy('start_time')
+            ->take(5)
+            ->get();
+
+        $nextSession = $upcomingSessions->first();
+
+        $pendingEnrollments = Enrollment::with(['student.user', 'classSection.courseOffering.course'])
+            ->where('status', EnrollmentStatus::Pending)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $recentPosts = Post::latest()->take(3)->get();
+        $recentLogs = AuditLog::with('user')->latest('created_at')->take(5)->get();
+        $newMessagesCount = ContactMessage::where('status', 'new')->count();
+        $featuredTeachers = Teacher::with('user')
+            ->where('employment_status', 'active')
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('pages.admin.features.dashboard.index', compact(
+            'stats',
+            'upcomingSessions',
+            'nextSession',
+            'pendingEnrollments',
+            'recentPosts',
+            'recentLogs',
+            'newMessagesCount',
+            'featuredTeachers'
+        ));
     }
 }

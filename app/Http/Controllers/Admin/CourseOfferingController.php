@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
+use App\Models\Course;
 use App\Models\CourseOffering;
+use App\Models\Level;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +22,11 @@ class CourseOfferingController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.offerings.create');
+        $courses = Course::orderBy('title')->get();
+        $batches = Batch::latest('start_date')->get();
+        $levels = Level::orderBy('sort_order')->get();
+
+        return view('pages.admin.features.offerings.create', compact('courses', 'batches', 'levels'));
     }
 
     public function store(Request $request): RedirectResponse
