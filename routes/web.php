@@ -1,9 +1,11 @@
 <?php
+require __DIR__ . '/auth.php';
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\WebsiteController;
 use App\Http\Controllers\Student;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Teacher;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +23,15 @@ Route::name('public.')->group(function () {
     Route::post('/contact', [WebsiteController::class, 'submitContact'])->middleware('throttle:5,1')->name('contact.store');
     Route::get('/pages/{slug}', [WebsiteController::class, 'page'])->name('page');
 });
+
+Route::get('/logout', function () {
+    Auth::logout();
+
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+
+    return redirect()->route('public.home');
+})->middleware('auth')->name('logout.get');
 
 Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
     return match ($request->user()->role) {
@@ -122,4 +133,4 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
