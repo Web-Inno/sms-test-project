@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
+use App\Models\CourseOffering;
 use App\Models\Room;
 use App\Services\RoomAssignmentService;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,10 @@ class ClassSectionController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.sections.create', ['rooms' => Room::where('is_active', true)->orderBy('code')->get()]);
+        $offerings = CourseOffering::with(['course', 'batch'])->latest()->get();
+        $rooms = Room::where('is_active', true)->orderBy('code')->get();
+
+        return view('pages.admin.features.sections.create', compact('offerings', 'rooms'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -61,8 +65,11 @@ class ClassSectionController extends Controller
 
     public function edit(ClassSection $section): View
     {
-        $rooms = Room::query()->where('is_active', true)
-            ->orWhereKey($section->room_id)->orderBy('code')->get();
+        $rooms = Room::query()
+            ->where('is_active', true)
+            ->when($section->room_id, fn ($query, $roomId) => $query->orWhere('id', $roomId))
+            ->orderBy('code')
+            ->get();
 
         return view('pages.admin.features.sections.edit', compact('section', 'rooms'));
     }

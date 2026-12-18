@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use App\Models\Activity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,7 +23,9 @@ class AchievementController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.achievements.create');
+        $activities = Activity::latest('start_at')->get();
+
+        return view('pages.admin.features.achievements.create', compact('activities'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -50,7 +53,9 @@ class AchievementController extends Controller
 
     public function edit(Achievement $achievement): View
     {
-        return view('pages.admin.features.achievements.edit', compact('achievement'));
+        $activities = Activity::latest('start_at')->get();
+
+        return view('pages.admin.features.achievements.edit', compact('achievement', 'activities'));
     }
 
     public function update(Request $request, Achievement $achievement): RedirectResponse

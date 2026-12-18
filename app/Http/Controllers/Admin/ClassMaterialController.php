@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassMaterial;
+use App\Models\ClassSection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,9 @@ class ClassMaterialController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.materials.create');
+        $sections = ClassSection::with('courseOffering.course')->where('is_active', true)->get();
+
+        return view('pages.admin.features.materials.create', compact('sections'));
     }
 
     public function store(Request $request): RedirectResponse

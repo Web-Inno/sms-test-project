@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DeliveryMode;
 use App\Enums\SessionStatus;
 use App\Http\Controllers\Controller;
-use App\Models\ClassSession;
 use App\Models\ClassSection;
+use App\Models\ClassSession;
 use App\Models\Room;
 use App\Models\Teacher;
 use App\Models\TimetableEntry;
@@ -41,7 +41,7 @@ class TimetableController extends Controller
         return view('pages.admin.features.timetables.create', [
             'rooms' => Room::where('is_active', true)->orderBy('code')->get(),
             'sections' => ClassSection::with('courseOffering.course')->where('is_active', true)->get(),
-            'teachers' => Teacher::with('user')->get(),
+            'teachers' => Teacher::with('user')->where('employment_status', 'active')->get(),
         ]);
     }
 
@@ -87,8 +87,12 @@ class TimetableController extends Controller
 
     public function edit(TimetableEntry $timetable): View
     {
-        $rooms = Room::query()->where('is_active', true)->orWhereKey($timetable->room_id)->orderBy('code')->get();
-        $sections = ClassSection::with('courseOffering.course')->where('is_active', true)->get();
+        $rooms = Room::query()
+            ->where('is_active', true)
+            ->when($timetable->room_id, fn ($query, $roomId) => $query->orWhere('id', $roomId))
+            ->orderBy('code')
+            ->get();
+        $sections = ClassSection::with('courseOffering.course')->get();
         $teachers = Teacher::with('user')->get();
 
         return view('pages.admin.features.timetables.edit', compact('timetable', 'rooms', 'sections', 'teachers'));

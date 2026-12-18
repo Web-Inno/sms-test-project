@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
+use App\Models\ClassSection;
 use App\Models\Examination;
 use App\Services\AuditLogger;
 use App\Services\ExamGradingService;
@@ -26,7 +28,10 @@ class ExaminationController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.examinations.create');
+        $sections = ClassSection::with('courseOffering.course')->get();
+        $batches = Batch::latest('start_date')->get();
+
+        return view('pages.admin.features.examinations.create', compact('sections', 'batches'));
     }
 
     public function store(Request $request): RedirectResponse

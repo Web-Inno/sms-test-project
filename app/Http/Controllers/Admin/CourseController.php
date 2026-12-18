@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Level;
 use App\Services\CoursePrerequisiteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,9 @@ class CourseController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.courses.create');
+        $levels = Level::orderBy('sort_order')->get();
+
+        return view('pages.admin.features.courses.create', compact('levels'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -68,7 +71,9 @@ class CourseController extends Controller
 
     public function edit(Course $course): View
     {
-        return view('pages.admin.features.courses.edit', compact('course'));
+        $levels = Level::orderBy('sort_order')->get();
+
+        return view('pages.admin.features.courses.edit', compact('course', 'levels'));
     }
 
     public function update(Request $request, Course $course): RedirectResponse
