@@ -85,4 +85,90 @@
         background: rgba(148, 163, 184, 0.35);
         border-radius: 9999px;
     }
+
+    .contact-3d-stage {
+        perspective: 1200px;
+    }
+
+    .contact-3d-card {
+        transform-style: preserve-3d;
+        transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+    }
+
+    .contact-motion-gradient {
+        background: linear-gradient(
+            125deg,
+            rgba(34, 211, 238, 0.38),
+            rgba(56, 189, 248, 0.28),
+            rgba(99, 102, 241, 0.36),
+            rgba(52, 211, 153, 0.28),
+            rgba(34, 211, 238, 0.38)
+        );
+        background-size: 300% 300%;
+        animation: contactGradientShift 10s ease infinite;
+    }
+
+    .contact-3d-backplate {
+        animation: contactFloatBack 8s ease-in-out infinite;
+    }
+
+    .contact-3d-orb-a {
+        animation: contactFloatOrbA 9s ease-in-out infinite;
+    }
+
+    .contact-3d-orb-b {
+        animation: contactFloatOrbB 11s ease-in-out infinite;
+    }
+}
+
+@keyframes contactGradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes contactFloatBack {
+    0%, 100% {
+        transform: translate3d(0, 0, -35px) rotateX(2deg) rotateY(-2deg) rotate(-1.5deg);
+    }
+    50% {
+        transform: translate3d(6px, -10px, -25px) rotateX(-2deg) rotateY(2deg) rotate(1deg);
+    }
+}
+
+@keyframes contactFloatOrbA {
+    0%, 100% {
+        transform: translate3d(0, 0, -10px) scale(1);
+    }
+    50% {
+        transform: translate3d(-24px, 18px, 12px) scale(1.12);
+    }
+}
+
+@keyframes contactFloatOrbB {
+    0%, 100% {
+        transform: translate3d(0, 0, -15px) scale(1);
+    }
+    50% {
+        transform: translate3d(26px, -20px, 10px) scale(1.15);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contact-motion-gradient,
+    .contact-3d-backplate,
+    .contact-3d-orb-a,
+    .contact-3d-orb-b {
+        animation: none;
+    }
+
+    .contact-3d-card {
+        transition: none;
+    }
 }
