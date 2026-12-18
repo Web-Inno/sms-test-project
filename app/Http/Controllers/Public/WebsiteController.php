@@ -54,11 +54,38 @@ class WebsiteController extends Controller
         return view('pages.client.features.public.activities', compact('activities'));
     }
 
-    public function achievements(): View
+    public function about(): View
     {
-        $achievements = Achievement::publishedPublic()->latest('achieved_on')->paginate(12);
+        $pages = CmsPage::whereIn('slug', ['about-us', 'mission', 'vision', 'history'])
+            ->where('is_published', true)
+            ->get()
+            ->keyBy('slug');
 
-        return view('pages.client.features.public.achievements', compact('achievements'));
+        $aboutPage = $pages->get('about-us');
+        $missionPage = $pages->get('mission');
+        $visionPage = $pages->get('vision');
+        $historyPage = $pages->get('history');
+
+        $achievements = Achievement::publishedPublic()->latest('achieved_on')->get();
+        $faqs = Faq::where('is_published', true)
+            ->orderBy('category')
+            ->orderBy('sort_order')
+            ->get()
+            ->groupBy('category');
+
+        return view('pages.client.features.public.about', compact(
+            'aboutPage',
+            'missionPage',
+            'visionPage',
+            'historyPage',
+            'achievements',
+            'faqs'
+        ));
+    }
+
+    public function achievements(): RedirectResponse
+    {
+        return redirect()->to(route('public.about').'#achievements');
     }
 
     public function news(): View
@@ -68,22 +95,24 @@ class WebsiteController extends Controller
         return view('pages.client.features.public.news', compact('posts'));
     }
 
-    public function page(string $slug): View
+    public function page(string $slug): View|RedirectResponse
     {
+        if ($slug === 'about-us') {
+            return redirect()->route('public.about');
+        }
+
+        if ($slug === 'history') {
+            return redirect()->to(route('public.about').'#history');
+        }
+
         $page = CmsPage::where('slug', $slug)->where('is_published', true)->firstOrFail();
 
         return view('pages.client.features.public.page', compact('page'));
     }
 
-    public function faqs(): View
+    public function faqs(): RedirectResponse
     {
-        $faqs = Faq::where('is_published', true)
-            ->orderBy('category')
-            ->orderBy('sort_order')
-            ->get()
-            ->groupBy('category');
-
-        return view('pages.client.features.public.faqs', compact('faqs'));
+        return redirect()->to(route('public.about').'#faqs');
     }
 
     public function contact(): View

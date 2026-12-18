@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Jobs\GrantDriveVideoAccessJob;
+use App\Models\ClassSection;
 use App\Models\Enrollment;
 use App\Models\VideoLesson;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,9 @@ class VideoLessonController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.video_lessons.create');
+        $sections = ClassSection::with('courseOffering.course')->where('is_active', true)->get();
+
+        return view('pages.admin.features.video_lessons.create', compact('sections'));
     }
 
     public function store(Request $request): RedirectResponse

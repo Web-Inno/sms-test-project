@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\SessionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ClassSection;
 use App\Models\ClassSession;
+use App\Models\Teacher;
 use App\Models\TimetableEntry;
 use App\Services\TimetableConflictService;
 use DomainException;
@@ -28,7 +30,10 @@ class TimetableController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.timetables.create');
+        $sections = ClassSection::with('courseOffering.course')->where('is_active', true)->get();
+        $teachers = Teacher::with('user')->where('employment_status', 'active')->get();
+
+        return view('pages.admin.features.timetables.create', compact('sections', 'teachers'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -70,7 +75,10 @@ class TimetableController extends Controller
 
     public function edit(TimetableEntry $timetable): View
     {
-        return view('pages.admin.features.timetables.edit', compact('timetable'));
+        $sections = ClassSection::with('courseOffering.course')->get();
+        $teachers = Teacher::with('user')->get();
+
+        return view('pages.admin.features.timetables.edit', compact('timetable', 'sections', 'teachers'));
     }
 
     public function update(Request $request, TimetableEntry $timetable): RedirectResponse

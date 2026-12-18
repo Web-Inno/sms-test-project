@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
+use App\Models\Level;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AuditLogger;
@@ -25,7 +27,10 @@ class StudentController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.students.create');
+        $levels = Level::where('is_active', true)->orderBy('sort_order')->get();
+        $batches = Batch::where('is_active', true)->latest('start_date')->get();
+
+        return view('pages.admin.features.students.create', compact('levels', 'batches'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -88,8 +93,10 @@ class StudentController extends Controller
     public function edit(Student $student): View
     {
         $student->load('user');
+        $levels = Level::orderBy('sort_order')->get();
+        $batches = Batch::latest('start_date')->get();
 
-        return view('pages.admin.features.students.edit', compact('student'));
+        return view('pages.admin.features.students.edit', compact('student', 'levels', 'batches'));
     }
 
     public function update(Request $request, Student $student): RedirectResponse

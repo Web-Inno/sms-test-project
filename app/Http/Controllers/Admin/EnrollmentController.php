@@ -28,7 +28,10 @@ class EnrollmentController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.enrollments.create');
+        $students = Student::with('user')->get();
+        $sections = ClassSection::with('courseOffering.course')->where('is_active', true)->get();
+
+        return view('pages.admin.features.enrollments.create', compact('students', 'sections'));
     }
 
     public function store(Request $request): RedirectResponse

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
+use App\Models\CourseOffering;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,9 @@ class ClassSectionController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.sections.create');
+        $offerings = CourseOffering::with(['course', 'batch'])->latest()->get();
+
+        return view('pages.admin.features.sections.create', compact('offerings'));
     }
 
     public function store(Request $request): RedirectResponse

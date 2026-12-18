@@ -48,11 +48,15 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = $this->filled('school_id')
-            ? ['school_id' => $this->input('school_id'), 'password' => $this->input('password')]
-            : ['email' => $this->input('email'), 'password' => $this->input('password')];
-
+        $loginInput = trim((string) ($this->input('school_id') ?: $this->input('email')));
+        $isEmail = filter_var($loginInput, FILTER_VALIDATE_EMAIL) !== false;
+        $authColumn = $isEmail ? 'email' : 'school_id';
         $errorField = $this->filled('school_id') ? 'school_id' : 'email';
+
+        $credentials = [
+            $authColumn => $loginInput,
+            'password' => $this->input('password'),
+        ];
 
         if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
@@ -91,8 +95,10 @@ class LoginRequest extends FormRequest
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
+        $errorField = $this->filled('school_id') ? 'school_id' : 'email';
+
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            $errorField => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -108,15 +114,15 @@ class LoginRequest extends FormRequest
             return $this->throttleKey;
         }
 
-        $identifier = $this->input('school_id') ?: $this->input('email');
-        $field = $this->filled('school_id') ? 'school_id' : 'email';
+        $identifier = trim((string) ($this->input('school_id') ?: $this->input('email')));
+        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false ? 'email' : 'school_id';
 
-        $user = is_string($identifier) && $identifier !== ''
+        $user = $identifier !== ''
             ? Auth::getProvider()->retrieveByCredentials([$field => $identifier])
             : null;
 
         return $this->throttleKey = $user
             ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+            : Str::transliterate(Str::lower($identifier).'|'.$this->ip());
     }
 }
