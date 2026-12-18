@@ -10,9 +10,11 @@ use Illuminate\View\View;
 
 class BatchController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $batches = Batch::latest('start_date')->paginate(20);
+        $batches = $this->applySort(Batch::query(), $request, 'name', 'start_date', 'desc')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('pages.admin.features.batches.index', compact('batches'));
     }
@@ -27,7 +29,7 @@ class BatchController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:32', 'unique:batches,code'],
             'name' => ['required', 'string', 'max:100'],
-            'start_date' => ['required', 'date'],
+            'start_date' => ['required', 'date', 'after_or_equal:today'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'is_active' => ['boolean'],
         ]);

@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\StudentOffboardingService;
+use App\Services\TeacherOffboardingService;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +15,11 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        private readonly StudentOffboardingService $studentOffboarding,
+        private readonly TeacherOffboardingService $teacherOffboarding,
+    ) {}
+
     /**
      * Display the user's profile form.
      */
@@ -38,7 +47,8 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * Deactivate academic accounts safely instead of destructively deleting
+     * profiles that own enrollments, results, and attendance history.
      */
     public function destroy(Request $request): RedirectResponse
     {
@@ -48,13 +58,28 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->student) {
+            $this->studentOffboarding->deactivate($user->student, $user, 'withdrawn', 'Self-service account deactivation');
+        } elseif ($user->teacher) {
+            try {
+                $this->teacherOffboarding->deactivate($user->teacher, $user, 'resigned', 'Self-service account deactivation');
+            } catch (DomainException $e) {
+                return Redirect::route('profile.edit')
+                    ->withErrors(['account' => $e->getMessage()], 'userDeletion');
+            }
+        } else {
+            Auth::logout();
+            $user->delete();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return Redirect::to('/');
+        }
+
         Auth::logout();
-
-        $user->delete();
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/');
+        return Redirect::to('/')->with('status', 'account-deactivated');
     }
 }

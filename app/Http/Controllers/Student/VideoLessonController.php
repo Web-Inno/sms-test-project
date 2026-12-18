@@ -20,10 +20,18 @@ class VideoLessonController extends Controller
             ? $student->enrollments()->where('status', EnrollmentStatus::Confirmed)->pluck('class_section_id')
             : collect();
 
-        $lessons = VideoLesson::whereIn('class_section_id', $sectionIds)
-            ->with('classSection.courseOffering.course')
-            ->orderBy('sort_order')
-            ->paginate(20);
+        $lessons = $this->applySort(
+            VideoLesson::query()
+                ->whereIn('class_section_id', $sectionIds)
+                ->where('is_published', true)
+                ->where('available_from', '<=', now())
+                ->where('available_until', '>=', now())
+                ->with('classSection.courseOffering.course'),
+            $request,
+            'title',
+            'sort_order',
+            'asc'
+        )->paginate(20)->withQueryString();
 
         return view('pages.client.features.student.video_lessons.index', compact('lessons'));
     }
@@ -32,6 +40,7 @@ class VideoLessonController extends Controller
     {
         $student = $request->user()->student;
         $this->authorize('view', $videoLesson->classSection);
+        abort_unless($videoLesson->isAvailableNow(), 404, 'This lesson is not available.');
 
         $progress = VideoLessonProgress::firstOrCreate(
             ['video_lesson_id' => $videoLesson->id, 'student_id' => $student->id],
@@ -45,6 +54,7 @@ class VideoLessonController extends Controller
     {
         $student = $request->user()->student;
         $this->authorize('view', $videoLesson->classSection);
+        abort_unless($videoLesson->isAvailableNow(), 404, 'This lesson is not available.');
 
         $validated = $request->validate([
             'checkpoint_score' => ['nullable', 'numeric', 'between:0,100'],

@@ -65,8 +65,12 @@ First-Login Password Change Flow:
     /profile (route: profile.edit) with session('status') === 'must-change-password'.
   - Updating password via PUT /password (route: password.update) clears this flag.
 
-Pagination:
+Pagination & User Sort Filter:
   - Paginated variables ($students, $courses, etc.) support {{ $items->links() }}.
+  - Listing pages (Public courses/activities/news, Student courses/activities/video-lessons,
+    Admin levels/batches/courses/posts/activities/achievements/video-lessons/faqs)
+    support query sorting via ?sort=latest | oldest | name_asc | name_desc.
+    Pagination links automatically preserve the active ?sort= parameter.
 
 
 ================================================================================
@@ -348,6 +352,10 @@ Each module uses standard Laravel resource routes:
       Send action="publish" to verify & publish results to students.
   - Activities Attendance (POST /admin/activities/{activity}/attendance, name: admin.activities.attendance):
       Fields: attendance[][student_id], attendance[][attended] (boolean).
+  - Video Lessons (POST/PUT /admin/video-lessons):
+      Duration fields: duration_hours (0-999), duration_minutes (0-59).
+      Display helper: {{ $videoLesson->formatted_duration }} (e.g. "2 hrs 15 mins").
+      Order field: sort_order (0-65535) controls lesson sequence in the playlist.
   - Contact Messages (PUT /admin/contact-messages/{contactMessage}):
       Send status="new|in_progress|resolved|spam" and optional admin_notes.
   - Class Sessions:

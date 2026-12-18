@@ -11,9 +11,11 @@ use Illuminate\View\View;
 
 class AchievementController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $achievements = Achievement::latest()->paginate(20);
+        $achievements = $this->applySort(Achievement::query(), $request, 'title')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('pages.admin.features.achievements.index', compact('achievements'));
     }

@@ -16,12 +16,13 @@ class CourseEnrollmentController extends Controller
 {
     public function __construct(private readonly EnrollmentService $enrollmentService) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $offerings = CourseOffering::where('is_published', true)
-            ->with(['course', 'batch', 'sections.teachers.user'])
-            ->latest()
-            ->paginate(12);
+        $offerings = $this->applySort(
+            CourseOffering::where('is_published', true)->with(['course', 'batch', 'sections.teachers.user']),
+            $request,
+            'title'
+        )->paginate(12)->withQueryString();
 
         return view('pages.client.features.student.courses.index', compact('offerings'));
     }
@@ -56,7 +57,11 @@ class CourseEnrollmentController extends Controller
             abort(403);
         }
 
-        $this->enrollmentService->withdraw($enrollment, 'Withdrawn by student');
+        try {
+            $this->enrollmentService->withdraw($enrollment, 'Withdrawn by student', $request->user());
+        } catch (DomainException $e) {
+            return back()->withErrors(['enrollment' => $e->getMessage()]);
+        }
 
         return redirect()->route('student.dashboard')->with('status', 'enrollment-withdrawn');
     }

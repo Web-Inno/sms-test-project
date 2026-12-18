@@ -10,9 +10,11 @@ use Illuminate\View\View;
 
 class LevelController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $levels = Level::orderBy('sort_order')->paginate(20);
+        $levels = $this->applySort(Level::query(), $request, 'name', 'sort_order', 'asc')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('pages.admin.features.levels.index', compact('levels'));
     }
@@ -27,9 +29,11 @@ class LevelController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:32', 'unique:levels,code'],
             'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'between:0,65535'],
             'is_active' => ['boolean'],
         ]);
+
+        $validated['sort_order'] ??= ((int) Level::max('sort_order')) + 1;
 
         Level::create($validated);
 
@@ -51,7 +55,7 @@ class LevelController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:32', 'unique:levels,code,'.$level->id],
             'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'between:0,65535'],
             'is_active' => ['boolean'],
         ]);
 

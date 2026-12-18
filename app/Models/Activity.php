@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\ActivityStage;
 use App\Enums\ContentVisibility;
+use App\Enums\UserRole;
 use App\Models\Concerns\HasVisibility;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -42,6 +44,30 @@ class Activity extends Model
             'gallery_images' => 'array',
             'is_published' => 'boolean',
         ];
+    }
+
+    public function scopeVisibleTo(Builder $query, ?\App\Models\User $user): Builder
+    {
+        if (! $user) {
+            return $query->publishedPublic();
+        }
+
+        if ($user->role === UserRole::Admin) {
+            return $query;
+        }
+
+        $targets = match ($user->role) {
+            UserRole::Student => ['all', 'students'],
+            UserRole::Teacher => ['all', 'teachers'],
+            default => ['all'],
+        };
+
+        return $query
+            ->where('is_published', true)
+            ->where(function (Builder $q) use ($targets): void {
+                $q->where('visibility', ContentVisibility::Public->value)
+                    ->orWhereIn('target_audience', $targets);
+            });
     }
 
     public function registrations(): HasMany

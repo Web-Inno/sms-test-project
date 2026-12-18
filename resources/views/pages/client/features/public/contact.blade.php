@@ -22,7 +22,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                 </svg>
                             </span>
-                            <span>admin@school.local</span>
+                            <span>{{ $siteSettings?->contact_email ?: 'Contact details will be available soon.' }}</span>
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -30,8 +30,11 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </span>
-                            <span>Monday – Friday, 8:30 AM – 5:00 PM</span>
+                            <span>{{ $siteSettings?->contact_phone ?: 'Phone details will be available soon.' }}</span>
                         </div>
+                        @if ($siteSettings?->contact_address)
+                            <p class="whitespace-pre-line">{{ $siteSettings->contact_address }}</p>
+                        @endif
                     </div>
                 </div>
 

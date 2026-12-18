@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>{{ $room->name }}</h2></x-slot><div class="p-6"><p>{{ $room->code }} @if($room->location)— {{ $room->location }}@endif</p><a href="{{ route('admin.rooms.edit',$room) }}">Edit</a><form method="POST" action="{{ route('admin.rooms.destroy',$room) }}">@csrf @method('DELETE')<button>Delete</button></form></div></x-app-layout>

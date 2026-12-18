@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>Edit section</h2></x-slot><div class="p-6"><form method="POST" action="{{ route('admin.sections.update', $section) }}">@method('PUT')@include('pages.admin.features.sections._form')</form></div></x-app-layout>

@@ -158,7 +158,7 @@ erDiagram
 | `name` | `string(50)` | e.g. `WD-2027-A` (**UNIQUE** with `course_offering_id`) |
 | `delivery_mode` | `string(20)` | Enum: `in_campus`, `online`, `video` |
 | `capacity` | `unsignedInteger` | |
-| `room_name` | `string(100)` | Nullable |
+| `room_id` | `foreignId` | Nullable FK → `rooms.id` (`restrictOnDelete`) |
 | `meeting_url` | `string` | Nullable |
 | `is_active` | `boolean` | Default `true` |
 | `timestamps` | `created_at`, `updated_at` | |
@@ -194,6 +194,20 @@ erDiagram
 
 ## 4. Scheduling & Timetable
 
+### `rooms`
+| Column | Type | Constraints / Notes |
+|---|---|---|
+| `id` | `bigIncrements` | PK |
+| `code` | `string(50)` | Unique room identifier |
+| `name` | `string(100)` | Display name |
+| `location` | `string(120)` | Nullable building/location |
+| `capacity` | `unsignedInteger` | Nullable |
+| `description` | `text` | Nullable |
+| `is_active` | `boolean` | Default `true`; deactivate used rooms rather than deleting them |
+
+### `site_settings`
+Singleton public-site configuration: `site_name`, nullable `logo_path`, `tagline`, `contact_email`, `contact_phone`, and `contact_address`. CMS pages remain the source for mission, vision, history, and contact-page copy; achievements remain in `achievements`.
+
 ### `school_holidays`
 | Column | Type | Constraints / Notes |
 |---|---|---|
@@ -213,7 +227,7 @@ erDiagram
 | `day_of_week` | `unsignedTinyInteger` | `0` (Sun) – `6` (Sat) |
 | `start_time` | `time` | |
 | `end_time` | `time` | |
-| `room_name` | `string(100)` | Nullable |
+| `room_id` | `foreignId` | Nullable FK → `rooms.id` (`restrictOnDelete`); used for room conflict detection |
 | `meeting_url` | `string` | Nullable |
 | `effective_from` | `date` | |
 | `effective_until` | `date` | |
@@ -231,7 +245,8 @@ erDiagram
 | `start_time` | `time` | |
 | `end_time` | `time` | |
 | `delivery_mode` | `string(20)` | Enum: `in_campus`, `online`, `video` |
-| `room_name` | `string(100)` | Nullable |
+| `room_id` | `foreignId` | Nullable FK → `rooms.id` (`restrictOnDelete`) |
+| `room_name` | `string(100)` | Nullable immutable room-label snapshot for historical display |
 | `meeting_url` | `string` | Nullable |
 | `status` | `string(20)` | Enum: `scheduled`, `completed`, `cancelled`, `rescheduled` |
 | `cancellation_reason` | `string` | Nullable |

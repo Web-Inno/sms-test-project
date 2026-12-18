@@ -17,7 +17,12 @@ class TwoFactorChallengeController extends Controller
 
     public function create(Request $request): View|RedirectResponse
     {
-        if (! $request->session()->has('login.id')) {
+        $userId = $request->session()->get('login.id');
+        $user = $userId ? User::find($userId) : null;
+
+        if (! $user || ! $user->isActive()) {
+            $request->session()->forget(['login.id', 'login.remember']);
+
             return redirect()->route('login');
         }
 
@@ -35,6 +40,12 @@ class TwoFactorChallengeController extends Controller
 
         if (! $user) {
             return redirect()->route('login')->withErrors(['school_id' => 'Session expired. Please log in again.']);
+        }
+
+        if (! $user->isActive()) {
+            $request->session()->forget(['login.id', 'login.remember']);
+
+            return redirect()->route('login')->withErrors(['school_id' => 'Your account is inactive. Please contact administration.']);
         }
 
         if (! $this->otpService->verify($user, $validated['code'])) {
@@ -57,7 +68,9 @@ class TwoFactorChallengeController extends Controller
         $userId = $request->session()->get('login.id');
         $user = $userId ? User::find($userId) : null;
 
-        if (! $user) {
+        if (! $user || ! $user->isActive()) {
+            $request->session()->forget(['login.id', 'login.remember']);
+
             return redirect()->route('login');
         }
 

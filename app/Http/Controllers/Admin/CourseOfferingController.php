@@ -30,7 +30,7 @@ class CourseOfferingController extends Controller
             'level_id' => ['nullable', 'exists:levels,id'],
             'title' => ['required', 'string', 'max:120'],
             'approval_mode' => ['required', 'in:auto,admin'],
-            'enrollment_opens_at' => ['nullable', 'date'],
+            'enrollment_opens_at' => ['nullable', 'date', 'after_or_equal:today'],
             'enrollment_closes_at' => ['nullable', 'date', 'after_or_equal:enrollment_opens_at'],
             'is_published' => ['boolean'],
         ]);
@@ -58,7 +58,7 @@ class CourseOfferingController extends Controller
             'title' => ['required', 'string', 'max:120'],
             'approval_mode' => ['required', 'in:auto,admin'],
             'enrollment_opens_at' => ['nullable', 'date'],
-            'enrollment_closes_at' => ['nullable', 'date'],
+            'enrollment_closes_at' => ['nullable', 'date', 'after_or_equal:enrollment_opens_at'],
             'is_published' => ['boolean'],
         ]);
 

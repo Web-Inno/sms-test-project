@@ -10,9 +10,15 @@ use Illuminate\View\View;
 
 class FaqController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $faqs = Faq::orderBy('category')->orderBy('sort_order')->paginate(20);
+        $faqs = $this->applySort(
+            Faq::query()->orderBy('category'),
+            $request,
+            'question',
+            'sort_order',
+            'asc'
+        )->paginate(20)->withQueryString();
 
         return view('pages.admin.features.faqs.index', compact('faqs'));
     }
@@ -28,9 +34,11 @@ class FaqController extends Controller
             'category' => ['required', 'string', 'max:80'],
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'between:0,65535'],
             'is_published' => ['boolean'],
         ]);
+
+        $validated['sort_order'] ??= ((int) Faq::where('category', $validated['category'])->max('sort_order')) + 1;
 
         $faq = Faq::create($validated);
 
@@ -53,7 +61,7 @@ class FaqController extends Controller
             'category' => ['required', 'string', 'max:80'],
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'between:0,65535'],
             'is_published' => ['boolean'],
         ]);
 

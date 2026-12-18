@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>Create timetable entry</h2></x-slot><div class="p-6"><form method="POST" action="{{ route('admin.timetables.store') }}">@include('pages.admin.features.timetables._form')</form></div></x-app-layout>

@@ -32,6 +32,13 @@ class TeachingAssignmentController extends Controller
             'is_primary' => ['boolean'],
         ]);
 
+        $teacher = \App\Models\Teacher::with('user')->findOrFail($validated['teacher_id']);
+        if ($teacher->employment_status !== 'active' || ! $teacher->user?->isActive()) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'teacher_id' => 'Only active teachers can be assigned to class sections.',
+            ]);
+        }
+
         $validated['assigned_at'] = now();
         $assignment = TeachingAssignment::updateOrCreate(
             ['teacher_id' => $validated['teacher_id'], 'class_section_id' => $validated['class_section_id']],

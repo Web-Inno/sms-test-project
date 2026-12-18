@@ -12,9 +12,11 @@ use Illuminate\View\View;
 
 class ActivityController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $activities = Activity::latest('start_at')->paginate(20);
+        $activities = $this->applySort(Activity::query(), $request, 'title', 'start_at', 'desc')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('pages.admin.features.activities.index', compact('activities'));
     }
@@ -32,11 +34,11 @@ class ActivityController extends Controller
             'category' => ['nullable', 'string', 'max:50'],
             'stage' => ['required', 'in:pre,post'],
             'visibility' => ['required', 'in:private,public'],
-            'start_at' => ['required', 'date'],
+            'start_at' => ['required', 'date', 'after_or_equal:today'],
             'end_at' => ['nullable', 'date', 'after_or_equal:start_at'],
             'venue' => ['nullable', 'string', 'max:255'],
-            'registration_deadline' => ['nullable', 'date'],
-            'max_participants' => ['nullable', 'integer', 'min:1'],
+            'registration_deadline' => ['nullable', 'date', 'before_or_equal:start_at'],
+            'max_participants' => ['nullable', 'integer', 'between:1,100000'],
             'target_audience' => ['required', 'in:all,students,teachers'],
             'outcome_summary' => ['nullable', 'string'],
             'is_published' => ['boolean'],
@@ -69,10 +71,10 @@ class ActivityController extends Controller
             'stage' => ['required', 'in:pre,post'],
             'visibility' => ['required', 'in:private,public'],
             'start_at' => ['required', 'date'],
-            'end_at' => ['nullable', 'date'],
+            'end_at' => ['nullable', 'date', 'after_or_equal:start_at'],
             'venue' => ['nullable', 'string', 'max:255'],
-            'registration_deadline' => ['nullable', 'date'],
-            'max_participants' => ['nullable', 'integer', 'min:1'],
+            'registration_deadline' => ['nullable', 'date', 'before_or_equal:start_at'],
+            'max_participants' => ['nullable', 'integer', 'between:1,100000'],
             'target_audience' => ['required', 'in:all,students,teachers'],
             'outcome_summary' => ['nullable', 'string'],
             'is_published' => ['boolean'],
@@ -97,6 +99,19 @@ class ActivityController extends Controller
             'attendance.*.student_id' => ['required', 'exists:students,id'],
             'attendance.*.attended' => ['required', 'boolean'],
         ]);
+
+        $studentIds = collect($validated['attendance'])->pluck('student_id')->map(fn ($id) => (int) $id)->all();
+
+        $registeredIds = ActivityRegistration::query()
+            ->where('activity_id', $activity->id)
+            ->whereIn('student_id', $studentIds)
+            ->pluck('student_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        if (count(array_diff($studentIds, $registeredIds)) > 0) {
+            return back()->withErrors(['attendance' => 'Attendance can only be marked for registered participants.']);
+        }
 
         foreach ($validated['attendance'] as $row) {
             ActivityRegistration::where('activity_id', $activity->id)

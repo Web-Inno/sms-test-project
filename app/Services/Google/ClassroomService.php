@@ -40,12 +40,13 @@ class ClassroomService
             'action' => 'sync_roster',
             'local_type' => ClassSection::class,
             'local_id' => $section->id,
-            'status' => $this->isConfigured() ? 'success' : 'pending',
+            'status' => $this->isConfigured() ? 'pending' : 'not_configured',
             'payload' => [
                 'classroom_course_id' => $mapping?->external_id,
                 'student_google_emails' => $confirmedEmails,
             ],
-            'synced_at' => $this->isConfigured() ? now() : null,
+            'error_message' => $this->isConfigured() ? null : 'Google Classroom integration is not configured.',
+            'synced_at' => null,
         ]);
     }
 }

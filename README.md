@@ -27,7 +27,8 @@ A Laravel 12 + Tailwind CSS + Vite centralized School Management System (SMS) wi
   - Submit examination marks (`/teacher/examinations/{examination}`) and manage class materials (`/teacher/materials`).
 
 - **Admin Panel (`/admin/*`)**
-  - Full management CRUD for **Levels/Grades**, **Batches**, **Students**, **Teachers**, **Courses**, **Course Offerings**, **Class Sections**, **Teaching Assignments**, **Enrollments** (approve/reject/withdraw), **Timetables** (with conflict validation & session generation), **School Holidays**, **Attendance Policies**, **Grade Scales**, **Examinations** (verify & publish), **Class Materials**, **Video Lessons**, **Posts** (News & Announcements with `public`/`private` visibility), **Activities** (`pre`/`post` stages + participant attendance), **Achievements**, **CMS Pages**, **FAQs**, and **Contact Messages**.
+  - Full management CRUD for **Levels/Grades**, **Batches**, **Students**, **Teachers**, **Courses**, **Course Offerings**, **Rooms**, **Class Sections**, **Teaching Assignments**, **Enrollments** (approve/reject/withdraw), **Timetables** (with teacher, section, and room conflict validation & session generation), **School Holidays**, **Attendance Policies**, **Grade Scales**, **Examinations** (verify & publish), **Class Materials**, **Video Lessons**, **Posts** (News & Announcements with `public`/`private` visibility), **Activities** (`pre`/`post` stages + participant attendance), **Achievements**, **CMS Pages**, **FAQs**, and **Contact Messages**.
+  - **Site Settings** manages database-backed public branding, logo, and contact details. Mission, vision, history, contact copy, and achievements continue to be managed through their existing CMS/Achievements modules.
   - Session cancel/reschedule notifications, attendance overrides with mandatory audit reasons, **Advisory Academic Progress Report** (`/admin/reports/progress`), **Audit & Sync Logs**, and **Google Classroom / Drive** integration settings (`/admin/integrations`).
 
 ## Tech Stack
@@ -85,3 +86,7 @@ View folders are pre-created under `resources/views/pages/admin/features/` and `
 ```bash
 php artisan test
 ```
+
+## Deploying room management
+
+Run `php artisan migrate` before deploying the updated application and `php artisan storage:link` if the public storage link is not already configured for uploaded site logos. The room migration creates a managed active room for every distinct non-empty legacy room label and maps sections, timetable entries, and sessions by row. It preserves `class_sessions.room_name` as a historical snapshot, then removes the legacy name columns only from sections and timetable entries. Exact labels are intentionally not normalized or case-folded during migration, so potentially ambiguous labels are not silently merged; administrators should review the generated `LEGACY-####` rooms and rename/deactivate them as appropriate. Rolling back restores current room display names to section/timetable legacy columns but drops the managed room catalog and site settings data. Back up these records before rollback; a rollback after room renames also cannot reproduce older labels exactly.

@@ -28,6 +28,7 @@ class GrantDriveVideoAccessJob implements ShouldQueue
 
         VideoLesson::query()
             ->where('class_section_id', $this->classSectionId)
+            ->where('is_published', true)
             ->where('available_until', '>', now())
             ->each(fn (VideoLesson $lesson) => $drive->grantVideoAccess($student, $lesson));
     }

@@ -8,14 +8,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\StudentOffboardingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class StudentController extends Controller
 {
+    public function __construct(private readonly StudentOffboardingService $offboarding) {}
+
     public function index(): View
     {
         $students = Student::with(['user', 'level', 'batch'])->latest()->paginate(20);
@@ -33,10 +35,11 @@ class StudentController extends Controller
         $validated = $request->validate([
             'school_id' => ['required', 'string', 'max:32', 'unique:users,school_id'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'unique:users,email'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'google_email' => array_filter([
                 'required',
                 'email',
+                'max:255',
                 'unique:students,google_email',
                 $request->filled('email') ? null : 'unique:users,email',
             ]),
@@ -96,8 +99,8 @@ class StudentController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'unique:users,email,'.$student->user_id],
-            'google_email' => ['nullable', 'email', 'unique:students,google_email,'.$student->id],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$student->user_id],
+            'google_email' => ['nullable', 'email', 'max:255', 'unique:students,google_email,'.$student->id],
             'level_id' => ['nullable', 'exists:levels,id'],
             'batch_id' => ['nullable', 'exists:batches,id'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -105,30 +108,50 @@ class StudentController extends Controller
             'account_status' => ['required', 'in:active,inactive'],
         ]);
 
-        DB::transaction(function () use ($student, $validated): void {
-            $student->user->update([
+        DB::transaction(function () use ($request, $student, $validated): void {
+            $userData = [
                 'name' => $validated['name'],
-                'email' => $validated['email'] ?? null,
                 'status' => UserStatus::from($validated['account_status']),
-            ]);
+            ];
 
-            $student->update([
-                'google_email' => $validated['google_email'] ?? null,
+            if ($request->exists('email')) {
+                $userData['email'] = $validated['email'] ?? null;
+            }
+
+            $student->user->update($userData);
+
+            $studentData = [
                 'level_id' => $validated['level_id'] ?? null,
                 'batch_id' => $validated['batch_id'] ?? null,
                 'phone' => $validated['phone'] ?? null,
                 'academic_status' => $validated['academic_status'],
-            ]);
+            ];
+
+            if ($request->exists('google_email')) {
+                $studentData['google_email'] = $validated['google_email'] ?? null;
+            }
+
+            $student->update($studentData);
         });
+
+        $shouldOffboard = $validated['account_status'] === 'inactive'
+            || $validated['academic_status'] !== 'active';
+
+        if ($shouldOffboard) {
+            $this->offboarding->deactivate(
+                $student,
+                $request->user(),
+                $validated['academic_status'],
+                'Student deactivated by administrator'
+            );
+        }
 
         return redirect()->route('admin.students.show', $student)->with('status', 'student-updated');
     }
 
-    public function destroy(Student $student): RedirectResponse
+    public function destroy(Student $student, Request $request): RedirectResponse
     {
-        $student->user->update(['status' => UserStatus::Inactive]);
-        $student->update(['academic_status' => 'withdrawn']);
-        AuditLogger::log('student_deactivated', $student);
+        $this->offboarding->deactivate($student, $request->user(), 'withdrawn', 'Student deactivated by administrator');
 
         return redirect()->route('admin.students.index')->with('status', 'student-deactivated');
     }

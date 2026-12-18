@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GradeScale;
+use App\Services\GradeScaleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class GradeScaleController extends Controller
 {
+    public function __construct(private readonly GradeScaleService $gradeScales) {}
+
     public function index(): View
     {
         $scales = GradeScale::orderByDesc('min_percentage')->paginate(20);
@@ -32,6 +35,8 @@ class GradeScaleController extends Controller
             'gpa_point' => ['nullable', 'numeric', 'between:0,5'],
             'is_passing' => ['boolean'],
         ]);
+
+        $this->gradeScales->assertNoOverlap((float) $validated['min_percentage'], (float) $validated['max_percentage']);
 
         $scale = GradeScale::create($validated);
 
@@ -58,6 +63,12 @@ class GradeScaleController extends Controller
             'gpa_point' => ['nullable', 'numeric', 'between:0,5'],
             'is_passing' => ['boolean'],
         ]);
+
+        $this->gradeScales->assertNoOverlap(
+            (float) $validated['min_percentage'],
+            (float) $validated['max_percentage'],
+            $gradeScale->id
+        );
 
         $gradeScale->update($validated);
 

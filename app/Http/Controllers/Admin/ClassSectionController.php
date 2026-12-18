@@ -4,63 +4,89 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
+use App\Models\Room;
+use App\Services\RoomAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ClassSectionController extends Controller
 {
+    public function __construct(private readonly RoomAssignmentService $rooms) {}
+
     public function index(): View
     {
-        $sections = ClassSection::with(['courseOffering.course', 'teachers.user'])->latest()->paginate(20);
+        $sections = ClassSection::with(['courseOffering.course', 'teachers.user', 'room'])->latest()->paginate(20);
 
         return view('pages.admin.features.sections.index', compact('sections'));
     }
 
     public function create(): View
     {
-        return view('pages.admin.features.sections.create');
+        return view('pages.admin.features.sections.create', ['rooms' => Room::where('is_active', true)->orderBy('code')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'course_offering_id' => ['required', 'exists:course_offerings,id'],
-            'name' => ['required', 'string', 'max:50'],
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('class_sections', 'name')->where('course_offering_id', $request->input('course_offering_id')),
+            ],
             'delivery_mode' => ['required', 'in:in_campus,online,video'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'room_name' => ['nullable', 'string', 'max:100'],
+            'capacity' => ['required', 'integer', 'between:1,10000'],
+            'room_id' => ['nullable', 'exists:rooms,id'],
             'meeting_url' => ['nullable', 'url'],
             'is_active' => ['boolean'],
         ]);
 
-        $section = ClassSection::create($validated);
+        $section = new ClassSection($validated);
+        $this->rooms->assertSectionRoom($section, $validated['room_id'] ?? null);
+
+        $section->save();
 
         return redirect()->route('admin.sections.show', $section)->with('status', 'section-created');
     }
 
     public function show(ClassSection $section): View
     {
-        $section->load(['courseOffering.course', 'teachers.user', 'enrollments.student.user']);
+        $section->load(['courseOffering.course', 'teachers.user', 'enrollments.student.user', 'room']);
 
         return view('pages.admin.features.sections.show', compact('section'));
     }
 
     public function edit(ClassSection $section): View
     {
-        return view('pages.admin.features.sections.edit', compact('section'));
+        $rooms = Room::query()->where('is_active', true)
+            ->orWhereKey($section->room_id)->orderBy('code')->get();
+
+        return view('pages.admin.features.sections.edit', compact('section', 'rooms'));
     }
 
     public function update(Request $request, ClassSection $section): RedirectResponse
     {
+        $currentRoomId = $section->room_id;
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:50'],
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('class_sections', 'name')->where('course_offering_id', $section->course_offering_id)->ignore($section->id),
+            ],
             'delivery_mode' => ['required', 'in:in_campus,online,video'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'room_name' => ['nullable', 'string', 'max:100'],
+            'capacity' => ['required', 'integer', 'between:1,10000'],
+            'room_id' => ['nullable', 'exists:rooms,id'],
             'meeting_url' => ['nullable', 'url'],
             'is_active' => ['boolean'],
         ]);
+
+        $candidate = $section->replicate()->fill($validated);
+        $this->rooms->assertSectionRoom($candidate, $validated['room_id'] ?? null, $currentRoomId);
 
         $section->update($validated);
 

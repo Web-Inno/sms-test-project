@@ -29,6 +29,7 @@ class ClassMaterialController extends Controller
     public function show(ClassMaterial $material): View
     {
         $this->authorize('view', $material->classSection);
+        abort_if($material->published_at !== null && $material->published_at->isFuture(), 404);
 
         return view('pages.client.features.student.materials.show', compact('material'));
     }

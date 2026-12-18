@@ -37,6 +37,12 @@ class NewPasswordController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $targetUser = User::where('email', $request->input('email'))->first();
+        if ($targetUser && ! $targetUser->isActive()) {
+            return back()->withInput($request->only('email'))
+                ->withErrors(['email' => 'Your account is inactive. Please contact administration.']);
+        }
+
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise we will parse the error and return the response.
@@ -46,6 +52,7 @@ class NewPasswordController extends Controller
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
+                    'must_change_password' => false,
                 ])->save();
 
                 event(new PasswordReset($user));

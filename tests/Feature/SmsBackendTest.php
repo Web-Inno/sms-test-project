@@ -26,6 +26,7 @@ use App\Models\Examination;
 use App\Models\GradeScale;
 use App\Models\Level;
 use App\Models\Post;
+use App\Models\Room;
 use App\Models\SchoolHoliday;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -166,8 +167,10 @@ it('detects timetable conflicts and skips holidays when generating sessions', fu
     $batch = Batch::create(['code' => 'B2027B', 'name' => 'Batch 2027 B', 'start_date' => '2027-01-01']);
     $course = Course::create(['code' => 'CS101', 'title' => 'CS', 'slug' => 'cs', 'short_description' => 'Intro', 'is_published' => true]);
     $offering = CourseOffering::create(['course_id' => $course->id, 'batch_id' => $batch->id, 'title' => 'CS 2027', 'is_published' => true]);
-    $section1 = ClassSection::create(['course_offering_id' => $offering->id, 'name' => 'A', 'delivery_mode' => DeliveryMode::InCampus, 'capacity' => 20]);
-    $section2 = ClassSection::create(['course_offering_id' => $offering->id, 'name' => 'B', 'delivery_mode' => DeliveryMode::InCampus, 'capacity' => 20]);
+    $room1 = Room::create(['code' => 'R101', 'name' => 'Room 101', 'capacity' => 30, 'is_active' => true]);
+    $room2 = Room::create(['code' => 'R102', 'name' => 'Room 102', 'capacity' => 30, 'is_active' => true]);
+    $section1 = ClassSection::create(['course_offering_id' => $offering->id, 'name' => 'A', 'delivery_mode' => DeliveryMode::InCampus, 'capacity' => 20, 'room_id' => $room1->id]);
+    $section2 = ClassSection::create(['course_offering_id' => $offering->id, 'name' => 'B', 'delivery_mode' => DeliveryMode::InCampus, 'capacity' => 20, 'room_id' => $room2->id]);
 
     $tUser = User::factory()->create(['role' => UserRole::Teacher]);
     $teacher = Teacher::create(['user_id' => $tUser->id, 'teacher_code' => $tUser->school_id, 'hire_date' => '2027-01-01']);
@@ -178,7 +181,7 @@ it('detects timetable conflicts and skips holidays when generating sessions', fu
         'day_of_week' => 1,
         'start_time' => '09:00',
         'end_time' => '11:00',
-        'room_name' => 'Room 101',
+        'room_id' => $room1->id,
         'effective_from' => '2027-01-04',
         'effective_until' => '2027-01-11',
         'is_published' => true,
@@ -196,7 +199,7 @@ it('detects timetable conflicts and skips holidays when generating sessions', fu
         'day_of_week' => 1,
         'start_time' => '10:00',
         'end_time' => '12:00',
-        'room_name' => 'Room 102',
+        'room_id' => $room2->id,
         'effective_from' => '2027-01-04',
         'effective_until' => '2027-01-11',
     ]))->toThrow(DomainException::class);
@@ -264,6 +267,7 @@ it('grades exams, publishes results, and enforces student result privacy', funct
     expect($result->grade)->toBe('A');
     expect($s1User->can('view', $result))->toBeFalse();
 
+    $grading->submitForReview($exam, $admin);
     $grading->publish($exam, $admin);
     $result->refresh();
 
@@ -329,7 +333,7 @@ it('allows admin attendance override with audit log and evaluates academic progr
     $session = ClassSession::create([
         'class_section_id' => $section->id,
         'teacher_id' => $teacher->id,
-        'session_date' => now()->toDateString(),
+        'session_date' => now()->subDay()->toDateString(),
         'start_time' => '09:00',
         'end_time' => '10:00',
         'delivery_mode' => DeliveryMode::InCampus,
@@ -611,4 +615,79 @@ it('supports class materials, result csv download, activity attendance, integrat
 
     $this->actingAs($sUser)->post('/notifications/read-all')->assertRedirect();
     expect($sUser->unreadNotifications()->count())->toBe(0);
+});
+
+it('rejects past dates and out-of-range numbers in admin validation', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin, 'must_change_password' => false]);
+
+    $this->actingAs($admin)->post('/admin/batches', [
+        'code' => 'PAST1',
+        'name' => 'Past Batch',
+        'start_date' => '2020-01-01',
+    ])->assertSessionHasErrors('start_date');
+
+    $this->actingAs($admin)->post('/admin/levels', [
+        'code' => 'OVR1',
+        'name' => 'Overflow Level',
+        'sort_order' => 70000,
+    ])->assertSessionHasErrors('sort_order');
+
+    $this->actingAs($admin)->post('/admin/holidays', [
+        'date' => '2020-01-01',
+        'title' => 'Old Holiday',
+    ])->assertSessionHasErrors('date');
+});
+
+it('stores video lesson duration in hours and minutes and formats it', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin, 'must_change_password' => false]);
+    $batch = Batch::create(['code' => 'BVH1', 'name' => 'Batch VH1', 'start_date' => '2027-01-01']);
+    $course = Course::create(['code' => 'VH101', 'title' => 'Video Hrs', 'slug' => 'vh-101', 'short_description' => 'Test']);
+    $offering = CourseOffering::create(['course_id' => $course->id, 'batch_id' => $batch->id, 'title' => 'VH 2027']);
+    $section = ClassSection::create(['course_offering_id' => $offering->id, 'name' => 'A', 'delivery_mode' => DeliveryMode::Video, 'capacity' => 20]);
+
+    $this->actingAs($admin)->post('/admin/video-lessons', [
+        'class_section_id' => $section->id,
+        'title' => 'Long Lesson',
+        'drive_file_id' => 'drive-long',
+        'duration_hours' => 2,
+        'duration_minutes' => 15,
+        'available_from' => now()->addDay()->toDateString(),
+        'available_until' => now()->addWeek()->toDateString(),
+        'sort_order' => 1,
+    ])->assertRedirect();
+
+    $lesson = VideoLesson::where('title', 'Long Lesson')->firstOrFail();
+    expect($lesson->formatted_duration)->toBe('2 hrs 15 mins');
+
+    // Reject minutes >= 60
+    $this->actingAs($admin)->post('/admin/video-lessons', [
+        'class_section_id' => $section->id,
+        'title' => 'Invalid Minutes',
+        'drive_file_id' => 'drive-bad',
+        'duration_hours' => 1,
+        'duration_minutes' => 75,
+        'available_from' => now()->addDay()->toDateString(),
+        'available_until' => now()->addWeek()->toDateString(),
+    ])->assertSessionHasErrors('duration_minutes');
+});
+
+it('auto-assigns sort_order on create and supports query sort filters', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin, 'must_change_password' => false]);
+
+    $this->actingAs($admin)->post('/admin/levels', ['code' => 'SL1', 'name' => 'Alpha'])->assertRedirect();
+    $this->actingAs($admin)->post('/admin/levels', ['code' => 'SL2', 'name' => 'Beta'])->assertRedirect();
+
+    expect(\App\Models\Level::where('code', 'SL1')->value('sort_order'))->toBe(1);
+    expect(\App\Models\Level::where('code', 'SL2')->value('sort_order'))->toBe(2);
+
+    Course::create(['code' => 'Z1', 'title' => 'Zebra Course', 'slug' => 'zebra', 'short_description' => 'Z', 'is_published' => true]);
+    Course::create(['code' => 'A1', 'title' => 'Alpha Course', 'slug' => 'alpha', 'short_description' => 'A', 'is_published' => true]);
+
+    $this->get('/courses?sort=name_asc')
+        ->assertOk()
+        ->assertSeeInOrder(['Alpha Course', 'Zebra Course']);
+
+    $this->get('/courses?sort=name_desc')
+        ->assertOk()
+        ->assertSeeInOrder(['Zebra Course', 'Alpha Course']);
 });

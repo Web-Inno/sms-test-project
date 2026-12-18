@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>Edit timetable entry</h2></x-slot><div class="p-6"><form method="POST" action="{{ route('admin.timetables.update', $timetable) }}">@method('PUT')@include('pages.admin.features.timetables._form')</form></div></x-app-layout>

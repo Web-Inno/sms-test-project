@@ -18,6 +18,7 @@ class ClassSession extends Model
         'start_time',
         'end_time',
         'delivery_mode',
+        'room_id',
         'room_name',
         'meeting_url',
         'status',
@@ -46,6 +47,11 @@ class ClassSession extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(Teacher::class);
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
     }
 
     public function attendanceRecords(): HasMany

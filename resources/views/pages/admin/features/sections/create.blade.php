@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>Create section</h2></x-slot><div class="p-6"><form method="POST" action="{{ route('admin.sections.store') }}">@csrf<label>Offering <input type="number" name="course_offering_id" value="{{ old('course_offering_id') }}" required></label>@include('pages.admin.features.sections._form')</form></div></x-app-layout>

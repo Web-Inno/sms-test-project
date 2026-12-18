@@ -64,6 +64,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::resource('courses', Admin\CourseController::class);
             Route::resource('offerings', Admin\CourseOfferingController::class);
             Route::resource('sections', Admin\ClassSectionController::class);
+            Route::resource('rooms', Admin\RoomController::class);
             Route::resource('enrollments', Admin\EnrollmentController::class);
             Route::resource('timetables', Admin\TimetableController::class);
             Route::resource('examinations', Admin\ExaminationController::class);
@@ -71,6 +72,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::resource('activities', Admin\ActivityController::class);
             Route::resource('achievements', Admin\AchievementController::class);
             Route::resource('cms-pages', Admin\CmsPageController::class);
+            Route::get('site-settings', [Admin\SiteSettingController::class, 'edit'])->name('site-settings.edit');
+            Route::put('site-settings', [Admin\SiteSettingController::class, 'update'])->name('site-settings.update');
             Route::resource('holidays', Admin\SchoolHolidayController::class);
             Route::resource('attendance-policies', Admin\AttendancePolicyController::class);
             Route::resource('grade-scales', Admin\GradeScaleController::class);

@@ -28,7 +28,7 @@ class AttendancePolicyController extends Controller
             'batch_id' => ['nullable', 'exists:batches,id', 'unique:attendance_policies,batch_id'],
             'late_weight' => ['required', 'numeric', 'between:0,1'],
             'excused_counts_as' => ['required', 'in:exclude,present,absent'],
-            'teacher_edit_window_hours' => ['required', 'integer', 'min:1'],
+            'teacher_edit_window_hours' => ['required', 'integer', 'between:1,65535'],
             'min_attendance_percentage' => ['required', 'numeric', 'between:0,100'],
         ]);
 
@@ -52,7 +52,7 @@ class AttendancePolicyController extends Controller
         $validated = $request->validate([
             'late_weight' => ['required', 'numeric', 'between:0,1'],
             'excused_counts_as' => ['required', 'in:exclude,present,absent'],
-            'teacher_edit_window_hours' => ['required', 'integer', 'min:1'],
+            'teacher_edit_window_hours' => ['required', 'integer', 'between:1,65535'],
             'min_attendance_percentage' => ['required', 'numeric', 'between:0,100'],
         ]);
 

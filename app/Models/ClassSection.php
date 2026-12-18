@@ -15,7 +15,7 @@ class ClassSection extends Model
         'name',
         'delivery_mode',
         'capacity',
-        'room_name',
+        'room_id',
         'meeting_url',
         'is_active',
     ];
@@ -31,6 +31,11 @@ class ClassSection extends Model
     public function courseOffering(): BelongsTo
     {
         return $this->belongsTo(CourseOffering::class);
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
     }
 
     public function teachingAssignments(): HasMany

@@ -65,18 +65,16 @@ class EnrollmentController extends Controller
     public function update(Request $request, Enrollment $enrollment): RedirectResponse
     {
         $validated = $request->validate([
-            'action' => ['required', 'in:approve,reject,withdraw'],
+            'action' => ['required', 'in:approve,reject,withdraw,complete'],
             'reason' => ['nullable', 'string', 'max:255'],
         ]);
 
         try {
             match ($validated['action']) {
                 'approve' => $this->enrollmentService->approve($enrollment, $request->user()),
-                'reject' => $enrollment->update([
-                    'status' => EnrollmentStatus::Rejected,
-                    'rejection_reason' => $validated['reason'] ?? null,
-                ]),
-                'withdraw' => $this->enrollmentService->withdraw($enrollment, $validated['reason'] ?? null),
+                'reject' => $this->enrollmentService->reject($enrollment, $request->user(), $validated['reason'] ?? null),
+                'withdraw' => $this->enrollmentService->withdraw($enrollment, $validated['reason'] ?? null, $request->user()),
+                'complete' => $this->enrollmentService->complete($enrollment, $request->user()),
             };
         } catch (DomainException $e) {
             return back()->withErrors(['enrollment' => $e->getMessage()]);
@@ -87,7 +85,11 @@ class EnrollmentController extends Controller
 
     public function destroy(Enrollment $enrollment): RedirectResponse
     {
-        $this->enrollmentService->withdraw($enrollment, 'Removed by admin');
+        try {
+            $this->enrollmentService->withdraw($enrollment, 'Removed by admin', request()->user());
+        } catch (DomainException $e) {
+            return back()->withErrors(['enrollment' => $e->getMessage()]);
+        }
 
         return redirect()->route('admin.enrollments.index')->with('status', 'enrollment-withdrawn');
     }

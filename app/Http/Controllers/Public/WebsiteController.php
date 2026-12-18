@@ -30,9 +30,13 @@ class WebsiteController extends Controller
         return view($view, compact('posts', 'activities', 'achievements'));
     }
 
-    public function courses(): View
+    public function courses(Request $request): View
     {
-        $courses = Course::where('is_published', true)->with('level')->paginate(12);
+        $courses = $this->applySort(
+            Course::where('is_published', true)->with('level'),
+            $request,
+            'title'
+        )->paginate(12)->withQueryString();
 
         return view('pages.client.features.public.courses', compact('courses'));
     }
@@ -47,9 +51,15 @@ class WebsiteController extends Controller
         return view('pages.client.features.public.teachers', compact('teachers'));
     }
 
-    public function activities(): View
+    public function activities(Request $request): View
     {
-        $activities = Activity::publishedPublic()->latest('start_at')->paginate(12);
+        $activities = $this->applySort(
+            Activity::publishedPublic(),
+            $request,
+            'title',
+            'start_at',
+            'desc'
+        )->paginate(12)->withQueryString();
 
         return view('pages.client.features.public.activities', compact('activities'));
     }
@@ -88,9 +98,15 @@ class WebsiteController extends Controller
         return redirect()->to(route('public.about').'#achievements');
     }
 
-    public function news(): View
+    public function news(Request $request): View
     {
-        $posts = Post::publishedPublic()->latest('publish_at')->paginate(12);
+        $posts = $this->applySort(
+            Post::publishedPublic(),
+            $request,
+            'title',
+            'publish_at',
+            'desc'
+        )->paginate(12)->withQueryString();
 
         return view('pages.client.features.public.news', compact('posts'));
     }

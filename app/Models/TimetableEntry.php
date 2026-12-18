@@ -14,7 +14,7 @@ class TimetableEntry extends Model
         'day_of_week',
         'start_time',
         'end_time',
-        'room_name',
+        'room_id',
         'meeting_url',
         'effective_from',
         'effective_until',
@@ -38,6 +38,11 @@ class TimetableEntry extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(Teacher::class);
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
     }
 
     public function classSessions(): HasMany

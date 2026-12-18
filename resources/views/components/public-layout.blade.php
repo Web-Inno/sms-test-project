@@ -1,7 +1,11 @@
 @props([
-    'title' => config('app.name', 'Laravel SMS'),
+    'title' => null,
     'description' => 'Centralized School Management System offering structured in-campus, online, and video-based education.',
 ])
+@php
+    $siteName = $siteSettings?->site_name ?: config('app.name', 'Laravel SMS');
+    $pageTitle = $title ?: $siteName;
+@endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -11,7 +15,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $description }}">
 
-    <title>{{ $title }} — {{ config('app.name', 'Academy SMS') }}</title>
+    <title>{{ $pageTitle }} — {{ $siteName }}</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -28,7 +32,9 @@
                     Admissions &amp; Batch 2027 Enrollment Open
                 </span>
                 <span class="hidden sm:inline text-slate-600">|</span>
-                <a href="mailto:admin@school.local" class="hidden sm:inline hover:text-white transition">admin@school.local</a>
+                @if ($siteSettings?->contact_email)
+                    <a href="mailto:{{ $siteSettings->contact_email }}" class="hidden sm:inline hover:text-white transition">{{ $siteSettings->contact_email }}</a>
+                @endif
             </div>
             <div class="flex items-center gap-4">
                 <a href="{{ route('public.about') }}" class="hover:text-white transition">About Us</a>
@@ -44,17 +50,21 @@
             <div class="flex items-center justify-between h-16">
                 <!-- Brand -->
                 <a href="{{ route('public.home') }}" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition overflow-hidden">
+                        @if ($siteSettings?->logo_path)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($siteSettings->logo_path) }}" alt="{{ $siteName }} logo" class="h-full w-full object-contain bg-white">
+                        @else
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                         </svg>
+                        @endif
                     </div>
                     <div>
                         <span class="block text-base font-bold tracking-tight text-slate-900 leading-none">
-                            {{ config('app.name', 'Horizon Academy') }}
+                            {{ $siteName }}
                         </span>
-                        <span class="block text-[11px] font-medium text-slate-500 mt-0.5">School Management System</span>
+                        @if ($siteSettings?->tagline)<span class="block text-[11px] font-medium text-slate-500 mt-0.5">{{ $siteSettings->tagline }}</span>@endif
                     </div>
                 </a>
 
@@ -153,10 +163,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                             </svg>
                         </div>
-                        <span class="text-lg font-bold text-white">{{ config('app.name', 'Horizon Academy') }}</span>
+                        <span class="text-lg font-bold text-white">{{ $siteName }}</span>
                     </div>
                     <p class="text-sm text-slate-400 max-w-md leading-relaxed">
-                        Empowering students and faculty with structured in-campus, live online, and self-paced video learning—unified in a single academic platform.
+                        {{ $siteSettings?->tagline ?: 'Empowering students and faculty with structured in-campus, live online, and self-paced video learning.' }}
                     </p>
                 </div>
 
@@ -183,7 +193,7 @@
             </div>
 
             <div class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} {{ config('app.name', 'Horizon Academy') }}. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
                 <p>Student &amp; Staff accounts are issued by School Administration.</p>
             </div>
         </div>

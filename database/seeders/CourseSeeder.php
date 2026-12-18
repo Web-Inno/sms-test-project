@@ -8,6 +8,7 @@ use App\Models\ClassSection;
 use App\Models\Course;
 use App\Models\CourseOffering;
 use App\Models\Level;
+use App\Models\Room;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
 use Illuminate\Database\Seeder;
@@ -44,12 +45,17 @@ class CourseSeeder extends Seeder
             ]
         );
 
+        $room = Room::firstOrCreate(
+            ['code' => 'ROOM-101'],
+            ['name' => 'Room 101', 'is_active' => true]
+        );
+
         $sectionA = ClassSection::firstOrCreate(
             ['course_offering_id' => $offering->id, 'name' => 'WD-2027-A'],
             [
                 'delivery_mode' => DeliveryMode::InCampus,
                 'capacity' => 30,
-                'room_name' => 'Room 101',
+                'room_id' => $room->id,
                 'is_active' => true,
             ]
         );

@@ -4,16 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Services\CoursePrerequisiteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CourseController extends Controller
 {
-    public function index(): View
+    public function __construct(private readonly CoursePrerequisiteService $prerequisites) {}
+
+    public function index(Request $request): View
     {
-        $courses = Course::with('level')->latest()->paginate(20);
+        $courses = $this->applySort(Course::with('level'), $request, 'title')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('pages.admin.features.courses.index', compact('courses'));
     }
@@ -32,12 +38,23 @@ class CourseController extends Controller
             'short_description' => ['required', 'string'],
             'syllabus' => ['nullable', 'string'],
             'learning_outcomes' => ['nullable', 'string'],
-            'duration_weeks' => ['nullable', 'integer', 'min:1'],
+            'duration_weeks' => ['nullable', 'integer', 'between:1,65535'],
             'is_published' => ['boolean'],
+            'prerequisite_ids' => ['sometimes', 'array'],
+            'prerequisite_ids.*' => ['integer', 'exists:courses,id'],
         ]);
 
         $validated['slug'] = Str::slug($validated['title'].'-'.$validated['code']);
-        $course = Course::create($validated);
+
+        $course = DB::transaction(function () use ($request, $validated): Course {
+            $course = Course::create($validated);
+
+            if ($request->exists('prerequisite_ids')) {
+                $this->prerequisites->sync($course, $request->input('prerequisite_ids', []));
+            }
+
+            return $course;
+        });
 
         return redirect()->route('admin.courses.show', $course)->with('status', 'course-created');
     }
@@ -63,11 +80,19 @@ class CourseController extends Controller
             'short_description' => ['required', 'string'],
             'syllabus' => ['nullable', 'string'],
             'learning_outcomes' => ['nullable', 'string'],
-            'duration_weeks' => ['nullable', 'integer', 'min:1'],
+            'duration_weeks' => ['nullable', 'integer', 'between:1,65535'],
             'is_published' => ['boolean'],
+            'prerequisite_ids' => ['sometimes', 'array'],
+            'prerequisite_ids.*' => ['integer', 'exists:courses,id'],
         ]);
 
-        $course->update($validated);
+        DB::transaction(function () use ($request, $course, $validated): void {
+            $course->update($validated);
+
+            if ($request->exists('prerequisite_ids')) {
+                $this->prerequisites->sync($course, $request->input('prerequisite_ids', []));
+            }
+        });
 
         return redirect()->route('admin.courses.show', $course)->with('status', 'course-updated');
     }

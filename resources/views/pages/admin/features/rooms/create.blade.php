@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>Create room</h2></x-slot><div class="p-6"><form method="POST" action="{{ route('admin.rooms.store') }}">@include('pages.admin.features.rooms._form')</form></div></x-app-layout>

@@ -1,0 +1,1 @@
+<x-app-layout><x-slot name="header"><h2>Edit room</h2></x-slot><div class="p-6"><form method="POST" action="{{ route('admin.rooms.update',$room) }}">@method('PUT') @include('pages.admin.features.rooms._form')</form></div></x-app-layout>
