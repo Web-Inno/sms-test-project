@@ -64,14 +64,27 @@ class User extends Authenticatable
     {
         static::creating(function (User $user): void {
             if (empty($user->school_id)) {
-                $prefix = match ($user->role) {
-                    UserRole::Admin => 'ADM',
-                    UserRole::Teacher => 'TCH',
-                    default => 'STU',
-                };
-                $user->school_id = $prefix.strtoupper(bin2hex(random_bytes(4)));
+                $user->school_id = self::generateSchoolId($user->role);
             }
         });
+    }
+
+    public static function generateSchoolId(UserRole $role): string
+    {
+        $prefix = match ($role) {
+            UserRole::Admin => 'adm',
+            UserRole::Teacher => 't',
+            default => 'stu',
+        };
+
+        $sequence = static::query()->where('role', $role->value)->count() + 1;
+
+        do {
+            $schoolId = $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+            $sequence++;
+        } while (static::query()->where('school_id', $schoolId)->exists());
+
+        return $schoolId;
     }
 
     public function student(): HasOne

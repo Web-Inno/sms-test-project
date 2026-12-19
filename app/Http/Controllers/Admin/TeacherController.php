@@ -28,13 +28,15 @@ class TeacherController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.teachers.create');
+        $schoolId = User::generateSchoolId(UserRole::Teacher);
+
+        return view('pages.admin.features.teachers.create', compact('schoolId'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'school_id' => ['required', 'string', 'max:32', 'unique:users,school_id'],
+            'school_id' => ['prohibited'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'google_email' => array_filter([
@@ -51,11 +53,12 @@ class TeacherController extends Controller
             'temporary_password' => ['nullable', 'string', 'min:6'],
         ]);
 
-        $initialPassword = $validated['temporary_password'] ?? $validated['school_id'];
+        $schoolId = User::generateSchoolId(UserRole::Teacher);
+        $initialPassword = $validated['temporary_password'] ?? $schoolId;
 
-        $teacher = DB::transaction(function () use ($validated, $initialPassword): Teacher {
+        $teacher = DB::transaction(function () use ($validated, $initialPassword, $schoolId): Teacher {
             $user = User::create([
-                'school_id' => $validated['school_id'],
+                'school_id' => $schoolId,
                 'name' => $validated['name'],
                 'email' => $validated['email'] ?? $validated['google_email'],
                 'password' => $initialPassword,
@@ -66,7 +69,7 @@ class TeacherController extends Controller
 
             return Teacher::create([
                 'user_id' => $user->id,
-                'teacher_code' => $validated['school_id'],
+                'teacher_code' => $user->school_id,
                 'google_email' => $validated['google_email'],
                 'hire_date' => $validated['hire_date'],
                 'qualifications' => $validated['qualifications'] ?? null,
@@ -98,6 +101,7 @@ class TeacherController extends Controller
     public function update(Request $request, Teacher $teacher): RedirectResponse
     {
         $validated = $request->validate([
+            'school_id' => ['prohibited'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$teacher->user_id],
             'google_email' => ['nullable', 'email', 'max:255', 'unique:teachers,google_email,'.$teacher->id],

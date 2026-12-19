@@ -6,8 +6,8 @@
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <x-admin.form-field label="School ID" name="school_id" required>
-                    <x-admin.input id="school_id" name="school_id" value="{{ old('school_id') }}" placeholder="STU2027001" required />
+                <x-admin.form-field label="School ID" name="school_id" hint="Assigned automatically and cannot be changed.">
+                    <x-admin.input id="school_id" value="{{ $schoolId }}" disabled />
                 </x-admin.form-field>
 
                 <x-admin.form-field label="Full Name" name="name" required>

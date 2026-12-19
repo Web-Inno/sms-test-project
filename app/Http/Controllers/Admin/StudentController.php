@@ -31,14 +31,15 @@ class StudentController extends Controller
     {
         $levels = Level::where('is_active', true)->orderBy('sort_order')->get();
         $batches = Batch::where('is_active', true)->latest('start_date')->get();
+        $schoolId = User::generateSchoolId(UserRole::Student);
 
-        return view('pages.admin.features.students.create', compact('levels', 'batches'));
+        return view('pages.admin.features.students.create', compact('levels', 'batches', 'schoolId'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'school_id' => ['required', 'string', 'max:32', 'unique:users,school_id'],
+            'school_id' => ['prohibited'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'google_email' => array_filter([
@@ -55,11 +56,12 @@ class StudentController extends Controller
             'temporary_password' => ['nullable', 'string', 'min:6'],
         ]);
 
-        $initialPassword = $validated['temporary_password'] ?? $validated['school_id'];
+        $schoolId = User::generateSchoolId(UserRole::Student);
+        $initialPassword = $validated['temporary_password'] ?? $schoolId;
 
-        $student = DB::transaction(function () use ($validated, $initialPassword): Student {
+        $student = DB::transaction(function () use ($validated, $initialPassword, $schoolId): Student {
             $user = User::create([
-                'school_id' => $validated['school_id'],
+                'school_id' => $schoolId,
                 'name' => $validated['name'],
                 'email' => $validated['email'] ?? $validated['google_email'],
                 'password' => $initialPassword,
@@ -70,7 +72,7 @@ class StudentController extends Controller
 
             return Student::create([
                 'user_id' => $user->id,
-                'student_code' => $validated['school_id'],
+                'student_code' => $user->school_id,
                 'level_id' => $validated['level_id'] ?? null,
                 'batch_id' => $validated['batch_id'] ?? null,
                 'google_email' => $validated['google_email'],
@@ -105,6 +107,7 @@ class StudentController extends Controller
     public function update(Request $request, Student $student): RedirectResponse
     {
         $validated = $request->validate([
+            'school_id' => ['prohibited'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$student->user_id],
             'google_email' => ['nullable', 'email', 'max:255', 'unique:students,google_email,'.$student->id],
