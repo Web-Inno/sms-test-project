@@ -224,7 +224,6 @@ it('allows admins to manage featured flags and orders and validates order values
 
     // Teacher: reject missing order when featured
     $this->actingAs($admin)->post(route('admin.teachers.store'), [
-        'school_id' => 'TCHSHW01',
         'name' => 'Showcase Teacher',
         'google_email' => 'showcase-teacher@example.test',
         'hire_date' => now()->toDateString(),
@@ -235,7 +234,6 @@ it('allows admins to manage featured flags and orders and validates order values
 
     // Teacher: valid create does NOT force is_public
     $this->actingAs($admin)->post(route('admin.teachers.store'), [
-        'school_id' => 'TCHSHW01',
         'name' => 'Showcase Teacher',
         'google_email' => 'showcase-teacher@example.test',
         'hire_date' => now()->toDateString(),
@@ -244,7 +242,7 @@ it('allows admins to manage featured flags and orders and validates order values
         'showcase_order' => 3,
     ])->assertRedirect();
 
-    $teacher = Teacher::where('teacher_code', 'TCHSHW01')->firstOrFail();
+    $teacher = Teacher::where('google_email', 'showcase-teacher@example.test')->firstOrFail();
     expect($teacher->is_featured)->toBeTrue()
         ->and($teacher->showcase_order)->toBe(3)
         ->and($teacher->is_public)->toBeFalse();

@@ -106,12 +106,9 @@ it('enforces admin role and creates student and teacher accounts', function () {
     // First login uses school_id as password and forces password change
     $this->post('/logout');
     $this->post('/login', [
-        'school_id' => 'STU2027001',
-        'password' => 'STU2027001',
-    ])->assertRedirect('/profile');
         'school_id' => $studentUser->school_id,
         'password' => $studentUser->school_id,
-    ])->assertRedirect('/dashboard');
+    ])->assertRedirect('/profile');
 
     $this->get('/student/dashboard')->assertRedirect('/profile');
 
@@ -121,7 +118,6 @@ it('enforces admin role and creates student and teacher accounts', function () {
         'password_confirmation' => 'NewSecret123!',
     ])->assertRedirect();
 
-    expect(User::where('school_id', 'STU2027001')->first()->must_change_password)->toBeFalse();
     $this->get('/student/dashboard')->assertOk();
     expect($studentUser->fresh()->must_change_password)->toBeFalse();
 });

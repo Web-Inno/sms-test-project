@@ -37,7 +37,7 @@
                     </div>
                 @endif
 
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent leading-tight">
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:from-cyan-200 dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent leading-tight">
                     {{ $title }}
                 </h1>
 

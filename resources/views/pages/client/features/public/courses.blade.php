@@ -86,7 +86,7 @@
                                                 </svg>
                                             </span>
                                             @if ($course->durationLabel())
-                                                <span>Duration: <strong class="text-slate-800">{{ $course->durationLabel() }}</strong></span>
+                                                <span>Duration: <strong class="text-slate-800 dark:text-slate-100">{{ $course->durationLabel() }}</strong></span>
                                             @else
                                                 <span>Structured Cohort</span>
                                             @endif

@@ -59,8 +59,7 @@ class TeacherController extends Controller
         $schoolId = User::generateSchoolId(UserRole::Teacher);
         $initialPassword = $validated['temporary_password'] ?? $schoolId;
 
-        $teacher = DB::transaction(function () use ($request, $validated, $initialPassword): Teacher {
-        $teacher = DB::transaction(function () use ($validated, $initialPassword, $schoolId): Teacher {
+        $teacher = DB::transaction(function () use ($request, $validated, $initialPassword, $schoolId): Teacher {
             $user = User::create([
                 'school_id' => $schoolId,
                 'name' => $validated['name'],
