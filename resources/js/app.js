@@ -339,7 +339,83 @@ if (document.readyState === 'loading') {
             });
         }
 
+        function initEntranceAnimations() {
+            const revealElements = Array.from(document.querySelectorAll('[data-reveal]'));
+            if (!revealElements.length) {
+                return;
+            }
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+                revealElements.forEach((el) => {
+                    el.classList.add('is-revealed', 'reveal-done');
+                });
+                return;
+            }
+
+            const markRevealed = (el) => {
+                if (el.classList.contains('is-revealed')) {
+                    return;
+                }
+                el.classList.add('is-revealed');
+
+                const delayMs = parseFloat(window.getComputedStyle(el).getPropertyValue('--reveal-delay')) || 0;
+                window.setTimeout(() => {
+                    el.classList.add('reveal-done');
+                }, delayMs + 680);
+            };
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            markRevealed(entry.target);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                {
+                    threshold: 0.08,
+                    rootMargin: '0px 0px -20px 0px',
+                }
+            );
+
+            revealElements.forEach((el) => observer.observe(el));
+        }
+
+        function initThemeToggle() {
+            const toggleBtn = document.getElementById('theme-toggle-btn');
+            if (!toggleBtn) {
+                return;
+            }
+
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+
+            const syncToggleState = (isDark) => {
+                toggleBtn.setAttribute('aria-pressed', String(isDark));
+                toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+                toggleBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+                if (sunIcon && moonIcon) {
+                    sunIcon.classList.toggle('hidden', !isDark);
+                    moonIcon.classList.toggle('hidden', isDark);
+                }
+            };
+
+            syncToggleState(document.documentElement.classList.contains('dark'));
+
+            toggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try {
+                    localStorage.setItem('schoolms-theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+                syncToggleState(isDark);
+            });
+        }
+
+        initThemeToggle();
         initMacDockNavbar();
+        initEntranceAnimations();
 
         // School Carousel
         const carousel = document.getElementById('school-carousel');
