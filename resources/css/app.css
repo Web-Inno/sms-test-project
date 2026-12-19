@@ -120,6 +120,54 @@
         animation: contactFloatOrbB 11s ease-in-out infinite;
     }
 
+    .header-emblem-stage {
+        perspective: 900px;
+    }
+
+    .header-emblem-rig {
+        transform-style: preserve-3d;
+        animation: headerEmblemTilt 8.5s ease-in-out infinite;
+        will-change: transform;
+    }
+
+    .header-emblem-glow {
+        transform: translateZ(-36px);
+        animation: headerEmblemGlowPulse 6.5s ease-in-out infinite;
+    }
+
+    .header-emblem-back {
+        transform: translateZ(-18px) rotateZ(12deg);
+        animation: headerEmblemBackDrift 7.5s ease-in-out infinite;
+        will-change: transform;
+    }
+
+    .header-emblem-mid {
+        transform: translateZ(8px) rotateZ(-6deg);
+        animation: headerEmblemMidDrift 6.8s ease-in-out infinite;
+        will-change: transform;
+    }
+
+    .header-emblem-core {
+        transform-style: preserve-3d;
+        transform: translateZ(34px);
+        animation: headerEmblemCoreFloat 5.6s ease-in-out infinite;
+        will-change: transform;
+    }
+
+    .header-emblem-icon {
+        transform: translateZ(14px);
+    }
+
+    .header-emblem-spark-a {
+        transform: translateZ(46px);
+        animation: headerEmblemSparkA 6.2s ease-in-out infinite;
+    }
+
+    .header-emblem-spark-b {
+        transform: translateZ(24px);
+        animation: headerEmblemSparkB 7.4s ease-in-out infinite;
+    }
+
     .dock-item-target {
         transform-origin: center bottom;
         transition:
@@ -188,6 +236,24 @@
             0 0 6px rgba(99, 102, 241, 0.28);
     }
 
+    html.dark .contact-motion-gradient {
+        background: linear-gradient(
+            125deg,
+            rgba(34, 211, 238, 0.26),
+            rgba(56, 189, 248, 0.2),
+            rgba(99, 102, 241, 0.28),
+            rgba(16, 185, 129, 0.2),
+            rgba(34, 211, 238, 0.26)
+        );
+        background-size: 300% 300%;
+    }
+
+    html.dark .dock-tooltip {
+        background: rgba(15, 23, 42, 0.94);
+        border-color: rgba(56, 189, 248, 0.32);
+        box-shadow: 0 10px 24px -4px rgba(2, 6, 23, 0.6);
+    }
+
     .dock-active-capsule.is-ready {
         transition:
             transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -203,6 +269,45 @@
     100% {
         background-position: 250% 50%;
     }
+}
+
+@keyframes enterRiseUp {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.nav-enter-up {
+    animation: enterRiseUp 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both;
+    will-change: transform, opacity;
+}
+
+.reveal-up {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    will-change: transform, opacity;
+}
+
+.reveal-up:not(.reveal-done) {
+    transition:
+        opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.reveal-up.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reveal-up.reveal-done {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
 }
 
 @keyframes contactGradientShift {
@@ -244,23 +349,110 @@
     }
 }
 
+@keyframes headerEmblemTilt {
+    0%, 100% {
+        transform: rotateX(7deg) rotateY(-9deg) translateY(0px);
+    }
+    25% {
+        transform: rotateX(3deg) rotateY(8deg) translateY(-4px);
+    }
+    50% {
+        transform: rotateX(-6deg) rotateY(10deg) translateY(-6px);
+    }
+    75% {
+        transform: rotateX(-3deg) rotateY(-7deg) translateY(-2px);
+    }
+}
+
+@keyframes headerEmblemGlowPulse {
+    0%, 100% {
+        opacity: 0.65;
+        transform: translateZ(-36px) scale(0.94);
+    }
+    50% {
+        opacity: 0.95;
+        transform: translateZ(-36px) scale(1.06);
+    }
+}
+
+@keyframes headerEmblemBackDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, -18px) rotateZ(12deg);
+    }
+    50% {
+        transform: translate3d(3px, 4px, -24px) rotateZ(16deg);
+    }
+}
+
+@keyframes headerEmblemMidDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, 8px) rotateZ(-6deg);
+    }
+    50% {
+        transform: translate3d(-3px, -4px, 14px) rotateZ(-9.5deg);
+    }
+}
+
+@keyframes headerEmblemCoreFloat {
+    0%, 100% {
+        transform: translate3d(0, 0, 34px) rotateZ(0deg);
+    }
+    50% {
+        transform: translate3d(0, -5px, 44px) rotateZ(2.5deg);
+    }
+}
+
+@keyframes headerEmblemSparkA {
+    0%, 100% {
+        transform: translate3d(0, 0, 46px) scale(1);
+        opacity: 0.85;
+    }
+    50% {
+        transform: translate3d(4px, -6px, 56px) scale(1.15);
+        opacity: 1;
+    }
+}
+
+@keyframes headerEmblemSparkB {
+    0%, 100% {
+        transform: translate3d(0, 0, 24px) scale(1);
+        opacity: 0.75;
+    }
+    50% {
+        transform: translate3d(-5px, 5px, 34px) scale(1.12);
+        opacity: 1;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .contact-motion-gradient,
     .contact-3d-backplate,
     .contact-3d-orb-a,
     .contact-3d-orb-b,
-    .dock-active-capsule {
-        animation: none;
+    .header-emblem-rig,
+    .header-emblem-glow,
+    .header-emblem-back,
+    .header-emblem-mid,
+    .header-emblem-core,
+    .header-emblem-spark-a,
+    .header-emblem-spark-b,
+    .dock-active-capsule,
+    .nav-enter-up {
+        animation: none !important;
     }
 
     .contact-3d-card,
     .dock-item-target,
     .dock-tooltip,
-    .dock-active-capsule.is-ready {
-        transition: none;
+    .dock-active-capsule.is-ready,
+    .reveal-up {
+        transition: none !important;
     }
 
-    .dock-item-target {
+    .dock-item-target,
+    .nav-enter-up,
+    .reveal-up {
+        opacity: 1 !important;
         transform: none !important;
     }
 }
