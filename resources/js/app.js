@@ -20,33 +20,44 @@ Alpine.start();
         const mobileIconClose = document.getElementById('mobile-icon-close');
 
         function setDropdownOpen(isOpen) {
+            if (!moreMenu || !moreArrow || !moreBtn || !moreDropdown) {
+                return;
+            }
             moreMenu.classList.toggle('hidden', !isOpen);
             moreArrow.classList.toggle('rotate-180', isOpen);
+            moreDropdown.classList.toggle('is-open', isOpen);
             moreBtn.setAttribute('aria-expanded', String(isOpen));
         }
 
         function setMobileMenuOpen(isOpen) {
+            if (!mobileMenu || !mobileIconOpen || !mobileIconClose || !mobileMenuBtn) {
+                return;
+            }
             mobileMenu.classList.toggle('hidden', !isOpen);
             mobileIconOpen.classList.toggle('hidden', isOpen);
             mobileIconClose.classList.toggle('hidden', !isOpen);
             mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
         }
 
-        moreBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setDropdownOpen(moreMenu.classList.contains('hidden'));
-        });
+        if (moreBtn && moreMenu) {
+            moreBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setDropdownOpen(moreMenu.classList.contains('hidden'));
+            });
+        }
 
-        mobileMenuBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
-        });
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
+            });
+        }
 
         document.addEventListener('click', (e) => {
-            if (!moreDropdown.contains(e.target)) {
+            if (moreDropdown && !moreDropdown.contains(e.target)) {
                 setDropdownOpen(false);
             }
-            if (!navHeader.contains(e.target)) {
+            if (navHeader && !navHeader.contains(e.target)) {
                 setMobileMenuOpen(false);
             }
         });
@@ -57,6 +68,148 @@ Alpine.start();
                 setMobileMenuOpen(false);
             }
         });
+
+        function initMacDockNavbar() {
+            const dock = document.getElementById('mac-dock-items');
+            const indicator = document.getElementById('dock-active-indicator');
+            if (!dock || !indicator) {
+                return;
+            }
+
+            const dockTargets = Array.from(dock.querySelectorAll('[data-dock-item]'));
+            if (!dockTargets.length) {
+                return;
+            }
+
+            const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let activeTarget = dockTargets.find((el) => el.dataset.dockActive === 'true') || null;
+            let rafId = null;
+
+            const getSlot = (el) => el.closest('.dock-item-slot') || el;
+
+            const positionIndicator = (target, animate = true) => {
+                if (!target || dock.offsetParent === null) {
+                    indicator.style.opacity = '0';
+                    return;
+                }
+
+                const slot = getSlot(target);
+                const width = Math.max(22, Math.round(slot.offsetWidth * 0.62));
+                const left = Math.round(slot.offsetLeft + (slot.offsetWidth - width) / 2);
+
+                if (!animate) {
+                    indicator.classList.remove('is-ready');
+                }
+
+                indicator.style.width = `${width}px`;
+                indicator.style.transform = `translate3d(${left}px, 0, 0)`;
+                indicator.style.opacity = '1';
+
+                if (!animate) {
+                    window.requestAnimationFrame(() => {
+                        indicator.classList.add('is-ready');
+                    });
+                }
+            };
+
+            const resetMagnification = () => {
+                if (rafId !== null) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                dockTargets.forEach((target) => {
+                    target.style.transform = '';
+                    getSlot(target).style.zIndex = '';
+                });
+            };
+
+            const applyMagnification = (pointerX) => {
+                const radius = 135;
+                const maxScale = 1.13;
+                const maxLift = 4;
+
+                dockTargets.forEach((target) => {
+                    const slot = getSlot(target);
+                    const rect = slot.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const dist = Math.abs(pointerX - centerX);
+                    const influence = dist < radius
+                        ? Math.pow(Math.cos((dist / radius) * (Math.PI / 2)), 2)
+                        : 0;
+
+                    const scale = 1 + (maxScale - 1) * influence;
+                    const liftY = -(maxLift * influence);
+
+                    target.style.transform = influence > 0.01
+                        ? `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
+                        : '';
+                    slot.style.zIndex = influence > 0.35 ? '20' : '';
+                });
+            };
+
+            dock.addEventListener('pointermove', (e) => {
+                if (reducedMotionQuery.matches || e.pointerType === 'touch') {
+                    return;
+                }
+                const pointerX = e.clientX;
+                if (rafId !== null) {
+                    window.cancelAnimationFrame(rafId);
+                }
+                rafId = window.requestAnimationFrame(() => {
+                    applyMagnification(pointerX);
+                    rafId = null;
+                });
+            });
+
+            dock.addEventListener('pointerleave', resetMagnification);
+
+            dockTargets.forEach((target) => {
+                target.addEventListener('click', () => {
+                    activeTarget = target;
+                    dockTargets.forEach((el) => el.removeAttribute('data-dock-active'));
+                    target.setAttribute('data-dock-active', 'true');
+                    positionIndicator(target, true);
+                });
+            });
+
+            dock.querySelectorAll('[data-dock-more-link]').forEach((subLink) => {
+                subLink.addEventListener('click', () => {
+                    if (moreBtn) {
+                        activeTarget = moreBtn;
+                        dockTargets.forEach((el) => el.removeAttribute('data-dock-active'));
+                        moreBtn.setAttribute('data-dock-active', 'true');
+                        positionIndicator(moreBtn, true);
+                    }
+                });
+            });
+
+            positionIndicator(activeTarget, false);
+
+            window.addEventListener('resize', () => {
+                positionIndicator(activeTarget, false);
+            });
+
+            if (typeof ResizeObserver !== 'undefined') {
+                const observer = new ResizeObserver(() => {
+                    positionIndicator(activeTarget, false);
+                });
+                observer.observe(dock);
+            }
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    positionIndicator(activeTarget, false);
+                });
+            }
+
+            reducedMotionQuery.addEventListener('change', (event) => {
+                if (event.matches) {
+                    resetMagnification();
+                }
+            });
+        }
+
+        initMacDockNavbar();
 
         // School Carousel
         const carousel = document.getElementById('school-carousel');
