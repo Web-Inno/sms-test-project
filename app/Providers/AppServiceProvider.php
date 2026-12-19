@@ -21,7 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer(['components.public-layout', 'pages.client.features.public.*'], function ($view): void {
+        View::composer([
+            'components.public-layout',
+            'components.navbar',
+            'components.footer',
+            'pages.client.features.public.*',
+        ], function ($view): void {
             $view->with('siteSettings', SiteSetting::first());
         });
     }

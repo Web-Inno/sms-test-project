@@ -33,7 +33,7 @@ class VideoLessonController extends Controller
             'asc'
         )->paginate(20)->withQueryString();
 
-        return view('pages.client.features.student.video_lessons.index', compact('lessons'));
+        return view('clients.students.video_lessons.index', compact('lessons'));
     }
 
     public function show(Request $request, VideoLesson $videoLesson): View
@@ -47,7 +47,9 @@ class VideoLessonController extends Controller
             ['status' => VideoProgressStatus::InProgress, 'first_accessed_at' => now()]
         );
 
-        return view('pages.client.features.student.video_lessons.show', compact('videoLesson', 'progress'));
+        $videoLesson->load('classSection.courseOffering.course');
+
+        return view('clients.students.video_lessons.show', compact('videoLesson', 'progress'));
     }
 
     public function store(Request $request, VideoLesson $videoLesson): RedirectResponse

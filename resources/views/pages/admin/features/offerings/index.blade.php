@@ -11,6 +11,7 @@
                 <th class="px-6 py-3.5">Offering Title</th>
                 <th class="px-6 py-3.5">Course</th>
                 <th class="px-6 py-3.5">Batch</th>
+                <th class="px-6 py-3.5">Schedule</th>
                 <th class="px-6 py-3.5">Approval</th>
                 <th class="px-6 py-3.5">Status</th>
                 <th class="px-6 py-3.5 text-right">Actions</th>
@@ -22,6 +23,13 @@
                     <td class="px-6 py-4 font-semibold text-slate-900">{{ $offering->title }}</td>
                     <td class="px-6 py-4 text-slate-700">{{ $offering->course?->title }}</td>
                     <td class="px-6 py-4 text-slate-600">{{ $offering->batch?->name }}</td>
+                    <td class="px-6 py-4 text-slate-600 whitespace-nowrap">
+                        @if ($offering->starts_at || $offering->ends_at)
+                            {{ $offering->starts_at?->format('M d, Y') ?? 'TBD' }} &ndash; {{ $offering->ends_at?->format('M d, Y') ?? 'TBD' }}
+                        @else
+                            —
+                        @endif
+                    </td>
                     <td class="px-6 py-4 text-slate-600">{{ ucfirst($offering->approval_mode) }}</td>
                     <td class="px-6 py-4">
                         <x-admin.badge :tone="$offering->is_published ? 'success' : 'neutral'">
@@ -40,7 +48,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-10 text-center text-slate-500">No offerings found.</td>
+                    <td colspan="7" class="px-6 py-10 text-center text-slate-500">No offerings found.</td>
                 </tr>
             @endforelse
         </tbody>

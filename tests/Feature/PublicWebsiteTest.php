@@ -35,7 +35,8 @@ it('renders all public school website pages, unified about page, and handles con
         'title' => 'Foundations of Computing',
         'slug' => 'foundations-of-computing',
         'short_description' => 'Core programming and logic.',
-        'duration_weeks' => 12,
+        'duration_value' => 12,
+        'duration_unit' => 'week',
         'is_published' => true,
     ]);
 

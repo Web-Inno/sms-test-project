@@ -3,6 +3,8 @@
 ])
 
 @php
+    $themePreference = Auth::user()?->resolvedThemePreference() ?? 'system';
+
     $navGroups = [
         [
             'label' => 'Overview',
@@ -71,13 +73,18 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+      data-theme-portal="admin"
+      data-theme-preference="{{ $themePreference }}"
+      @class(['dark' => $themePreference === 'dark'])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title }} — {{ config('app.name', 'Horizon Academy') }}</title>
+
+    <x-theme-init portal="admin" :preference="$themePreference" :update-url="route('preferences.theme.update')" />
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|figtree:400,500,600&display=swap" rel="stylesheet" />
@@ -113,7 +120,7 @@
 
         <!-- Left Sidebar -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-64 shrink-0 transition-transform duration-200 ease-out flex flex-col justify-between px-4 py-6 bg-[#e9edf4]/90 lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-r border-white/40 lg:border-r-0">
+               class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-64 shrink-0 transition-transform duration-200 ease-out flex flex-col justify-between px-4 py-6 bg-[#e9edf4]/90 dark:bg-[#0f172a]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-r border-white/40 lg:border-r-0">
             <!-- Brand -->
             <div class="flex items-center justify-between px-2 mb-5">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
@@ -160,6 +167,9 @@
 
             <!-- Bottom User & Quick Exit -->
             <div class="pt-4 mt-3 border-t border-white/60 space-y-1.5">
+                <div class="px-1.5 pb-2">
+                    <x-theme-toggle :preference="$themePreference" />
+                </div>
                 <a href="{{ route('public.home') }}"
                    class="flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-white/55 hover:text-slate-900 transition">
                     <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

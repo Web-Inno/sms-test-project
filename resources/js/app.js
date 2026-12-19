@@ -1,10 +1,140 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import {
+    THEME_VALUES,
+    createThemePreferenceController,
+    normalizeThemePreference,
+    resolveThemePreference,
+} from './theme-preference';
 
 window.Alpine = Alpine;
 
 Alpine.start();
+
+const THEME_PORTALS = ['admin', 'student', 'teacher'];
+
+function applyThemePreference(preference) {
+    const normalized = normalizeThemePreference(preference);
+    const root = document.documentElement;
+    const systemDark = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const resolved = resolveThemePreference(normalized, systemDark);
+
+    root.classList.toggle('dark', resolved === 'dark');
+    root.style.colorScheme = resolved;
+    root.dataset.themePreference = normalized;
+
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+        const active = button.dataset.themeChoice === normalized;
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        button.classList.toggle('is-active', active);
+    });
+}
+
+function initThemeManager() {
+    const root = document.documentElement;
+
+    // Theme controls and initialization belong only to role portal layouts.
+    if (!THEME_PORTALS.includes(root.dataset.themePortal ?? '')) {
+        return;
+    }
+
+    const themeCacheKey = `sms.portal.${root.dataset.themePortal}.theme`;
+    const status = document.querySelector('[data-theme-status]');
+    const initial = normalizeThemePreference(root.dataset.themePreference);
+
+    const readCachedPreference = () => {
+        try {
+            const cached = window.sessionStorage.getItem(themeCacheKey);
+
+            return THEME_VALUES.includes(cached) ? cached : null;
+        } catch (error) {
+            return null;
+        }
+    };
+
+    const cachePreference = (preference) => {
+        try {
+            window.sessionStorage.setItem(themeCacheKey, preference);
+        } catch (error) {
+            // Theme saving still works when browser storage is unavailable.
+        }
+    };
+
+    const setStatus = (message) => {
+        if (!status) {
+            return;
+        }
+
+        status.textContent = message;
+        status.classList.toggle('hidden', !message);
+    };
+
+    applyThemePreference(initial);
+    cachePreference(initial);
+
+    const controller = createThemePreferenceController({
+        initialPreference: initial,
+        updateUrl: root.dataset.themeUpdateUrl ?? '',
+        csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
+        applyPreference: applyThemePreference,
+        onSelect: () => setStatus(''),
+        onSuccess: (preference) => {
+            setStatus('');
+            cachePreference(preference);
+        },
+        onError: (error, { stale = false } = {}) => {
+            console.error(error);
+
+            if (!stale) {
+                setStatus('Could not save your theme preference. Please try again.');
+            }
+        },
+    });
+
+    document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const button = target?.closest('[data-theme-choice]');
+        if (!button || !THEME_VALUES.includes(button.dataset.themeChoice)) {
+            return;
+        }
+
+        controller.select(button.dataset.themeChoice);
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) {
+            return;
+        }
+
+        const cached = readCachedPreference();
+        if (cached) {
+            controller.sync(cached);
+        }
+    });
+
+    if (typeof window.matchMedia === 'function') {
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleSystemChange = () => {
+            if (root.dataset.themePreference === 'system') {
+                applyThemePreference('system');
+            }
+        };
+
+        if (typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', handleSystemChange);
+        } else if (typeof mediaQuery.addListener === 'function') {
+            mediaQuery.addListener(handleSystemChange);
+        }
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initThemeManager);
+} else {
+    initThemeManager();
+}
 
 
 

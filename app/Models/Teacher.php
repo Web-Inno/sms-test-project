@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -21,6 +22,8 @@ class Teacher extends Model
         'hire_date',
         'employment_status',
         'is_public',
+        'is_featured',
+        'showcase_order',
     ];
 
     protected function casts(): array
@@ -28,6 +31,8 @@ class Teacher extends Model
         return [
             'hire_date' => 'date',
             'is_public' => 'boolean',
+            'is_featured' => 'boolean',
+            'showcase_order' => 'integer',
         ];
     }
 
@@ -51,5 +56,22 @@ class Teacher extends Model
     public function classSessions(): HasMany
     {
         return $this->hasMany(ClassSession::class);
+    }
+
+    public function scopePublicDirectory(Builder $query): Builder
+    {
+        return $query
+            ->where('is_public', true)
+            ->where('employment_status', 'active');
+    }
+
+    public function scopeFeaturedForHomepage(Builder $query): Builder
+    {
+        return $query
+            ->publicDirectory()
+            ->where('is_featured', true)
+            ->orderByRaw('CASE WHEN showcase_order IS NULL THEN 1 ELSE 0 END ASC')
+            ->orderBy('showcase_order')
+            ->orderBy('id');
     }
 }

@@ -27,6 +27,7 @@ class User extends Authenticatable
         'password',
         'role',
         'status',
+        'theme_preference',
         'must_change_password',
         'two_factor_enabled',
         'last_login_at',
@@ -94,5 +95,12 @@ class User extends Authenticatable
         $target = $role instanceof UserRole ? $role : UserRole::tryFrom($role);
 
         return $this->role === $target;
+    }
+
+    public function resolvedThemePreference(): string
+    {
+        return in_array($this->theme_preference, ['light', 'dark', 'system'], true)
+            ? $this->theme_preference
+            : 'system';
     }
 }

@@ -62,12 +62,50 @@ class Activity extends Model
             default => ['all'],
         };
 
+        // Registration is limited to the role's target audiences, so listing
+        // must use the same audience filter to avoid showing unregistrable items.
         return $query
             ->where('is_published', true)
-            ->where(function (Builder $q) use ($targets): void {
-                $q->where('visibility', ContentVisibility::Public->value)
-                    ->orWhereIn('target_audience', $targets);
-            });
+            ->whereIn('target_audience', $targets);
+    }
+
+    /**
+     * Registration state used by both the portal listing and the registration endpoint.
+     *
+     * @return array{allowed: bool, reason: string|null, registered: bool}
+     */
+    public function registrationEligibility(Student $student): array
+    {
+        if ($this->stage !== ActivityStage::Pre || ! $this->is_published) {
+            return ['allowed' => false, 'reason' => 'Registration is closed for this activity.', 'registered' => false];
+        }
+
+        if (! in_array($this->target_audience, ['all', 'students'], true)) {
+            return ['allowed' => false, 'reason' => 'You are not eligible to register for this activity.', 'registered' => false];
+        }
+
+        $alreadyRegistered = $this->registrations()
+            ->where('student_id', $student->id)
+            ->exists();
+
+        if ($alreadyRegistered) {
+            return ['allowed' => false, 'reason' => null, 'registered' => true];
+        }
+
+        $deadline = $this->registration_deadline ?? $this->start_at;
+        if ($deadline && now()->greaterThan($deadline)) {
+            return ['allowed' => false, 'reason' => 'Registration deadline has passed.', 'registered' => false];
+        }
+
+        if ($this->max_participants !== null) {
+            $registeredCount = $this->registrations()->count();
+
+            if ($registeredCount >= $this->max_participants) {
+                return ['allowed' => false, 'reason' => 'Activity has reached maximum capacity.', 'registered' => false];
+            }
+        }
+
+        return ['allowed' => true, 'reason' => null, 'registered' => false];
     }
 
     public function registrations(): HasMany

@@ -12,18 +12,22 @@ class TeacherSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrCreate(
-            ['school_id' => 'TCH001'],
-            [
-                'name' => 'Test Teacher',
-                'email' => 'teacher@school.local',
-                'password' => 'password',
-                'role' => UserRole::Teacher,
-                'status' => UserStatus::Active,
-                'must_change_password' => false,
-                'two_factor_enabled' => false,
-            ]
-        );
+        $user = User::firstOrNew(['school_id' => 'TCH001']);
+
+        $user->fill([
+            'name' => 'Test Teacher',
+            'email' => 'teacher@school.local',
+            'role' => UserRole::Teacher,
+            'status' => UserStatus::Active,
+            'must_change_password' => false,
+        ]);
+
+        if (! $user->exists) {
+            $user->password = 'password';
+            $user->two_factor_enabled = false;
+        }
+
+        $user->save();
 
         Teacher::firstOrCreate(
             ['teacher_code' => 'TCH001'],

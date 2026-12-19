@@ -14,6 +14,14 @@
                 <p class="font-semibold text-slate-800">{{ ucfirst($offering->approval_mode) }}</p>
             </div>
             <div>
+                <span class="text-xs font-semibold uppercase text-slate-400">Course Schedule</span>
+                <p class="text-slate-700">
+                    {{ $offering->starts_at?->format('M d, Y H:i') ?? 'TBD' }}
+                    &ndash;
+                    {{ $offering->ends_at?->format('M d, Y H:i') ?? 'TBD' }}
+                </p>
+            </div>
+            <div>
                 <span class="text-xs font-semibold uppercase text-slate-400">Enrollment Window</span>
                 <p class="text-slate-700">
                     {{ $offering->enrollment_opens_at?->format('M d, Y H:i') ?? 'Open immediately' }}

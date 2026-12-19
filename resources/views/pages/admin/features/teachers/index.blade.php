@@ -25,9 +25,16 @@
                     </td>
                     <td class="px-6 py-4 text-slate-600">{{ $teacher->specialization ?? '—' }}</td>
                     <td class="px-6 py-4">
-                        <x-admin.badge :tone="$teacher->employment_status === 'active' ? 'success' : 'warning'">
-                            {{ ucfirst(str_replace('_', ' ', $teacher->employment_status)) }}
-                        </x-admin.badge>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <x-admin.badge :tone="$teacher->employment_status === 'active' ? 'success' : 'warning'">
+                                {{ ucfirst(str_replace('_', ' ', $teacher->employment_status)) }}
+                            </x-admin.badge>
+                            @if ($teacher->is_featured)
+                                <x-admin.badge tone="info">
+                                    Featured{{ $teacher->showcase_order ? ' #'.$teacher->showcase_order : '' }}
+                                </x-admin.badge>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-6 py-4 text-right space-x-2">
                         <a href="{{ route('admin.teachers.show', $teacher) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">View</a>

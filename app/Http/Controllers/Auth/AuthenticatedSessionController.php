@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\PostAuthenticationRedirector;
 use App\Services\TwoFactorOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +24,11 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request, TwoFactorOtpService $otpService): RedirectResponse
-    {
+    public function store(
+        LoginRequest $request,
+        TwoFactorOtpService $otpService,
+        PostAuthenticationRedirector $redirector,
+    ): RedirectResponse {
         $request->authenticate();
 
         $user = Auth::user();
@@ -39,7 +43,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return $redirector->redirect($request, $user);
     }
 
     /**

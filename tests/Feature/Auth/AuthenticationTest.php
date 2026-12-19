@@ -20,7 +20,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('student.dashboard', absolute: false));
 });
 
 test('users can authenticate using email or school_id via the login screen input', function () {
@@ -32,7 +32,7 @@ test('users can authenticate using email or school_id via the login screen input
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('student.dashboard', absolute: false));
 });
 
 test('users can not authenticate with invalid password', function () {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\DurationUnit;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Level;
@@ -10,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CourseController extends Controller
@@ -41,12 +43,17 @@ class CourseController extends Controller
             'short_description' => ['required', 'string'],
             'syllabus' => ['nullable', 'string'],
             'learning_outcomes' => ['nullable', 'string'],
-            'duration_weeks' => ['nullable', 'integer', 'between:1,65535'],
+            'duration_value' => ['nullable', 'required_with:duration_unit', 'integer', 'between:1,65535'],
+            'duration_unit' => ['nullable', 'required_with:duration_value', Rule::enum(DurationUnit::class)],
             'is_published' => ['boolean'],
+            'is_featured' => ['boolean'],
+            'showcase_order' => ['nullable', 'integer', 'between:1,65535', Rule::requiredIf(fn () => $request->boolean('is_featured'))],
             'prerequisite_ids' => ['sometimes', 'array'],
             'prerequisite_ids.*' => ['integer', 'exists:courses,id'],
         ]);
 
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['showcase_order'] = $validated['showcase_order'] ?? null;
         $validated['slug'] = Str::slug($validated['title'].'-'.$validated['code']);
 
         $course = DB::transaction(function () use ($request, $validated): Course {
@@ -85,11 +92,17 @@ class CourseController extends Controller
             'short_description' => ['required', 'string'],
             'syllabus' => ['nullable', 'string'],
             'learning_outcomes' => ['nullable', 'string'],
-            'duration_weeks' => ['nullable', 'integer', 'between:1,65535'],
+            'duration_value' => ['nullable', 'required_with:duration_unit', 'integer', 'between:1,65535'],
+            'duration_unit' => ['nullable', 'required_with:duration_value', Rule::enum(DurationUnit::class)],
             'is_published' => ['boolean'],
+            'is_featured' => ['boolean'],
+            'showcase_order' => ['nullable', 'integer', 'between:1,65535', Rule::requiredIf(fn () => $request->boolean('is_featured'))],
             'prerequisite_ids' => ['sometimes', 'array'],
             'prerequisite_ids.*' => ['integer', 'exists:courses,id'],
         ]);
+
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['showcase_order'] = $validated['showcase_order'] ?? null;
 
         DB::transaction(function () use ($request, $course, $validated): void {
             $course->update($validated);

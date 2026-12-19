@@ -50,7 +50,7 @@ it('authenticates active users via school_id and rejects inactive users', functi
     $this->post('/login', [
         'school_id' => 'STU2026001',
         'password' => 'password',
-    ])->assertRedirect('/dashboard');
+    ])->assertRedirect('/student/dashboard');
 
     $this->post('/logout');
 
@@ -106,7 +106,7 @@ it('enforces admin role and creates student and teacher accounts', function () {
     $this->post('/login', [
         'school_id' => 'STU2027001',
         'password' => 'STU2027001',
-    ])->assertRedirect('/dashboard');
+    ])->assertRedirect('/profile');
 
     $this->get('/student/dashboard')->assertRedirect('/profile');
 
@@ -117,6 +117,7 @@ it('enforces admin role and creates student and teacher accounts', function () {
     ])->assertRedirect();
 
     expect(User::where('school_id', 'STU2027001')->first()->must_change_password)->toBeFalse();
+    $this->get('/student/dashboard')->assertOk();
 });
 
 it('handles enrollment capacity, waitlist, and Google sync jobs', function () {
@@ -421,7 +422,7 @@ it('requires two-step OTP verification on login when enabled', function () {
     $this->assertGuest();
 
     $this->post('/two-factor-challenge', ['code' => $issuedCode])
-        ->assertRedirect('/dashboard');
+        ->assertRedirect('/admin/dashboard');
     $this->assertAuthenticatedAs($user);
 
     $this->post('/two-factor/toggle')->assertRedirect();

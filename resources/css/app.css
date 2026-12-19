@@ -2,6 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+    :root {
+        color-scheme: light;
+        --color-white: 255 255 255;
+        --color-slate-50: 248 250 252;
+        --color-slate-100: 241 245 249;
+        --color-slate-200: 226 232 240;
+        --color-slate-300: 203 213 225;
+        --color-slate-400: 148 163 184;
+        --color-slate-500: 100 116 139;
+        --color-slate-600: 71 85 105;
+        --color-slate-700: 51 65 85;
+        --color-slate-800: 30 41 59;
+        --color-slate-900: 15 23 42;
+        --color-slate-950: 2 6 23;
+        --theme-active-bg: 15 23 42;
+        --theme-active-fg: 255 255 255;
+    }
+
+    html.dark {
+        color-scheme: dark;
+        --color-white: 51 65 85;
+        --color-slate-50: 11 18 32;
+        --color-slate-100: 20 30 48;
+        --color-slate-200: 45 58 78;
+        --color-slate-300: 71 85 105;
+        --color-slate-400: 148 163 184;
+        --color-slate-500: 148 163 184;
+        --color-slate-600: 184 197 214;
+        --color-slate-700: 203 213 225;
+        --color-slate-800: 226 232 240;
+        --color-slate-900: 241 245 249;
+        --color-slate-950: 248 250 252;
+        --theme-active-bg: 241 245 249;
+        --theme-active-fg: 15 23 42;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }
@@ -34,6 +72,72 @@
     .glass-pill-active {
         background: #ffffff;
         box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    .dark .glass-canvas {
+        background-color: #080f1c;
+        background-image:
+            radial-gradient(at 12% 15%, rgba(56, 80, 130, 0.42) 0px, transparent 50%),
+            radial-gradient(at 88% 18%, rgba(99, 76, 140, 0.3) 0px, transparent 48%),
+            radial-gradient(at 78% 82%, rgba(125, 66, 100, 0.24) 0px, transparent 52%),
+            radial-gradient(at 18% 85%, rgba(48, 88, 112, 0.3) 0px, transparent 50%);
+    }
+
+    .dark .glass-panel {
+        background: rgba(30, 41, 59, 0.66);
+        border-color: rgba(148, 163, 184, 0.18);
+        box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.6);
+    }
+
+    .dark .glass-tile {
+        background: rgba(30, 41, 59, 0.5);
+        border-color: rgba(148, 163, 184, 0.16);
+    }
+
+    .dark .glass-pill-active {
+        background: #334155;
+        box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    .public-canvas {
+        background:
+            linear-gradient(
+                120deg,
+                #9AF4FC 0%,
+                #C9DEFB 35%,
+                #BFCFFA 65%,
+                #A8F2D5 100%
+            );
+        background-repeat: no-repeat;
+        background-size: 300% 300%;
+        background-position: 0% 50%;
+        background-attachment: fixed;
+    }
+
+    .theme-toggle-btn {
+        color: rgb(var(--color-slate-600));
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .theme-toggle-btn:hover {
+        color: rgb(var(--color-slate-900));
+        background-color: rgba(148, 163, 184, 0.16);
+    }
+
+    .theme-toggle-btn.is-active {
+        background-color: rgb(var(--theme-active-bg));
+        color: rgb(var(--theme-active-fg));
+        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.35);
+    }
+
+    .theme-toggle-btn.is-active:hover {
+        color: rgb(var(--theme-active-fg));
+        background-color: rgb(var(--theme-active-bg));
+    }
+
+    .theme-toggle-btn:focus-visible {
+        outline: 2px solid rgb(56 189 248);
+        outline-offset: 2px;
     }
 
     .admin-quick-grid {
@@ -70,6 +174,12 @@
         background: rgba(226, 232, 240, 0.72);
         border: 1px solid rgba(255, 255, 255, 0.85);
         color: #1e293b;
+    }
+
+    .dark .admin-hero-strip {
+        background: rgba(30, 41, 59, 0.72);
+        border-color: rgba(148, 163, 184, 0.18);
+        color: #e2e8f0;
     }
 
     .admin-scrollbar::-webkit-scrollbar {
@@ -263,4 +373,150 @@
     .dock-item-target {
         transform: none !important;
     }
+}
+
+/* Shared dark-mode compatibility for legacy Tailwind utility classes. */
+.dark .text-white,
+.dark .hover\:text-white:hover {
+    color: #ffffff;
+}
+
+.dark .text-slate-300 {
+    color: rgb(148 163 184 / 0.75);
+}
+
+.dark .bg-slate-900 {
+    background-color: #475569;
+}
+
+.dark .hover\:bg-slate-800:hover,
+.dark .hover\:bg-slate-900:hover {
+    background-color: #334155;
+}
+
+.dark .bg-slate-900\/20 {
+    background-color: rgba(2, 6, 23, 0.65);
+}
+
+.dark .text-indigo-600,
+.dark .text-indigo-700,
+.dark .text-indigo-800 {
+    color: rgb(165 180 252);
+}
+
+.dark .text-sky-600,
+.dark .text-sky-700 {
+    color: rgb(125 211 252);
+}
+
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-emerald-800,
+.dark .text-emerald-900 {
+    color: rgb(110 231 183);
+}
+
+.dark .text-rose-500,
+.dark .text-rose-600,
+.dark .text-rose-700,
+.dark .text-rose-800,
+.dark .text-rose-900 {
+    color: rgb(253 164 175);
+}
+
+.dark .text-amber-500,
+.dark .text-amber-600,
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 {
+    color: rgb(252 211 77);
+}
+
+.dark .text-cyan-700 {
+    color: rgb(103 232 249);
+}
+
+.dark .text-green-600 {
+    color: rgb(134 239 172);
+}
+
+.dark .text-red-600 {
+    color: rgb(252 165 165);
+}
+
+.dark .hover\:text-indigo-800:hover,
+.dark .hover\:text-indigo-900:hover {
+    color: rgb(199 210 254);
+}
+
+.dark .hover\:text-sky-600:hover {
+    color: rgb(125 211 252);
+}
+
+.dark .hover\:text-rose-700:hover,
+.dark .hover\:text-rose-800:hover {
+    color: rgb(254 205 211);
+}
+
+.dark .hover\:text-emerald-700:hover,
+.dark .hover\:text-emerald-900:hover {
+    color: rgb(167 243 208);
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-50\/70,
+.dark .bg-emerald-100\/80 {
+    background-color: rgb(16 185 129 / 0.14);
+}
+
+.dark .bg-rose-50,
+.dark .bg-rose-50\/80,
+.dark .bg-rose-100\/80,
+.dark .bg-rose-100\/90 {
+    background-color: rgb(244 63 94 / 0.14);
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-50\/80,
+.dark .bg-amber-100\/80,
+.dark .bg-amber-100\/90 {
+    background-color: rgb(245 158 11 / 0.14);
+}
+
+.dark .bg-sky-50,
+.dark .bg-sky-50\/80,
+.dark .bg-sky-50\/90 {
+    background-color: rgb(14 165 233 / 0.14);
+}
+
+.dark .bg-indigo-50,
+.dark .bg-indigo-100\/80,
+.dark .bg-indigo-100\/90 {
+    background-color: rgb(99 102 241 / 0.14);
+}
+
+.dark .bg-cyan-50 {
+    background-color: rgb(6 182 212 / 0.14);
+}
+
+.dark .bg-red-50 {
+    background-color: rgb(239 68 68 / 0.14);
+}
+
+.dark .border-emerald-200\/80,
+.dark .border-emerald-300\/70 {
+    border-color: rgb(52 211 153 / 0.3);
+}
+
+.dark .border-rose-200\/80,
+.dark .border-rose-300\/70 {
+    border-color: rgb(251 113 133 / 0.3);
+}
+
+.dark .border-amber-200\/80 {
+    border-color: rgb(251 191 36 / 0.3);
+}
+
+.dark .border-indigo-200\/80 {
+    border-color: rgb(129 140 248 / 0.3);
 }

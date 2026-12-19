@@ -25,12 +25,14 @@ class AttendanceController extends Controller
                 ->paginate(20)
             : collect();
 
-        return view('pages.client.features.teacher.attendance.index', compact('sessions'));
+        return view('clients.teachers.attendance.index', compact('sessions'));
     }
 
     public function show(Request $request, ClassSession $session): View
     {
         $this->authorize('manageAttendance', $session->classSection);
+
+        $session->load(['classSection.courseOffering.course', 'teacher.user']);
 
         $roster = $session->classSection->enrollments()
             ->where('status', EnrollmentStatus::Confirmed)
@@ -39,7 +41,20 @@ class AttendanceController extends Controller
 
         $existing = $session->attendanceRecords()->get()->keyBy('student_id');
 
-        return view('pages.client.features.teacher.attendance.show', compact('session', 'roster', 'existing'));
+        $markingError = null;
+        try {
+            $this->attendance->assertSessionMarkable($session);
+
+            if ($session->attendanceRecords()->exists()) {
+                $this->attendance->assertWithinTeacherEditWindow($session);
+            }
+        } catch (DomainException $e) {
+            $markingError = $e->getMessage();
+        }
+
+        $canMark = $markingError === null;
+
+        return view('clients.teachers.attendance.show', compact('session', 'roster', 'existing', 'canMark', 'markingError'));
     }
 
     public function store(Request $request, ClassSession $session): RedirectResponse

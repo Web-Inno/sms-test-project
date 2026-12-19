@@ -99,7 +99,7 @@
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 bg-clip-text text-transparent">
+                                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
                                         Send Us a Message
                                     </h2>
                                     <p class="mt-0.5 text-sm text-slate-600">All inquiries are routed directly to school administrators.</p>

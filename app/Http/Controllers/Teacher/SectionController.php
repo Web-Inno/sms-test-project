@@ -17,15 +17,19 @@ class SectionController extends Controller
     {
         $teacher = $request->user()->teacher;
         $sections = $teacher
-            ? $teacher->classSections()->with('courseOffering.course')->paginate(20)
+            ? $teacher->classSections()
+                ->with('courseOffering.course')
+                ->withCount(['enrollments as confirmed_enrollments_count' => fn ($query) => $query->where('status', EnrollmentStatus::Confirmed)])
+                ->paginate(20)
             : collect();
 
-        return view('pages.client.features.teacher.sections.index', compact('sections'));
+        return view('clients.teachers.sections.index', compact('sections'));
     }
 
     public function show(ClassSection $section): View
     {
         $this->authorize('manageAttendance', $section);
+        $section->load(['courseOffering.course', 'teachers.user']);
 
         $roster = $section->enrollments()
             ->where('status', EnrollmentStatus::Confirmed)
@@ -39,6 +43,6 @@ class SectionController extends Controller
             ],
         ]);
 
-        return view('pages.client.features.teacher.sections.show', compact('section', 'roster', 'progressStats'));
+        return view('clients.teachers.sections.show', compact('section', 'roster', 'progressStats'));
     }
 }
