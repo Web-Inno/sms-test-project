@@ -196,6 +196,16 @@
         border-radius: 9999px;
     }
 
+    .admin-sidebar-nav {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .admin-sidebar-nav::-webkit-scrollbar {
+        display: none;
+    }
+
     .contact-3d-stage {
         perspective: 1200px;
     }
