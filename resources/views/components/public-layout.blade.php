@@ -8,7 +8,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-public-site class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,12 +17,23 @@
 
     <title>{{ $pageTitle }} — {{ $siteName }}</title>
 
-    {{-- Public pages stay light and never initialize role-portal themes. --}}
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('schoolms-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (!stored && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.style.colorScheme = 'dark';
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
 
     <style>
-        
         body {
             background:
                 linear-gradient(
@@ -39,26 +50,26 @@
             transition: background 0.35s ease, color 0.25s ease;
         }
 
-        html.dark body {
+        html.dark body,
+        html.dark .public-canvas {
             background:
                 linear-gradient(
                     120deg,
-                    #062835 0%,
-                    #0B1A33 35%,
-                    #13163A 65%,
-                    #072B24 100%
+                    #073545 0%,
+                    #0D2142 35%,
+                    #181E4B 65%,
+                    #09382E 100%
                 );
             background-repeat: no-repeat;
             background-size: 300% 300%;
             background-position: 0% 50%;
             background-attachment: fixed;
         }
-
     </style>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans text-slate-800 public-canvas antialiased min-h-screen flex flex-col">
+<body class="font-sans text-slate-800 dark:text-slate-100 public-canvas antialiased min-h-screen flex flex-col">
     <x-navbar />
 
     <!-- Main Content -->
