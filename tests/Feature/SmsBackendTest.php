@@ -50,7 +50,7 @@ it('authenticates active users via school_id and rejects inactive users', functi
     $this->post('/login', [
         'school_id' => 'STU2026001',
         'password' => 'password',
-    ])->assertRedirect('/dashboard');
+    ])->assertRedirect('/student/dashboard');
 
     $this->post('/logout');
 
@@ -73,31 +73,33 @@ it('enforces admin role and creates student and teacher accounts', function () {
     ]);
 
     $this->actingAs($admin)->post('/admin/students', [
-        'school_id' => 'STU2027001',
         'name' => 'Alice Student',
         'google_email' => 'alice.student@gmail.com',
         'admission_date' => '2027-01-01',
     ])->assertRedirect();
 
+    $studentUser = User::where('email', 'alice.student@gmail.com')->firstOrFail();
+    expect($studentUser->school_id)->toMatch('/^stu\d{4,}$/');
     $this->assertDatabaseHas('users', [
-        'school_id' => 'STU2027001',
+        'id' => $studentUser->id,
         'email' => 'alice.student@gmail.com',
         'must_change_password' => true,
     ]);
     $this->assertDatabaseHas('students', [
-        'student_code' => 'STU2027001',
+        'student_code' => $studentUser->school_id,
         'google_email' => 'alice.student@gmail.com',
     ]);
 
     $this->actingAs($admin)->post('/admin/teachers', [
-        'school_id' => 'TCH2027001',
         'name' => 'Bob Teacher',
         'google_email' => 'bob.teacher@gmail.com',
         'hire_date' => '2027-01-01',
     ])->assertRedirect();
 
+    $teacherUser = User::where('email', 'bob.teacher@gmail.com')->firstOrFail();
+    expect($teacherUser->school_id)->toMatch('/^t\d{4,}$/');
     $this->assertDatabaseHas('teachers', [
-        'teacher_code' => 'TCH2027001',
+        'teacher_code' => $teacherUser->school_id,
         'google_email' => 'bob.teacher@gmail.com',
     ]);
 
@@ -106,17 +108,88 @@ it('enforces admin role and creates student and teacher accounts', function () {
     $this->post('/login', [
         'school_id' => 'STU2027001',
         'password' => 'STU2027001',
+    ])->assertRedirect('/profile');
+        'school_id' => $studentUser->school_id,
+        'password' => $studentUser->school_id,
     ])->assertRedirect('/dashboard');
 
     $this->get('/student/dashboard')->assertRedirect('/profile');
 
     $this->put('/password', [
-        'current_password' => 'STU2027001',
+        'current_password' => $studentUser->school_id,
         'password' => 'NewSecret123!',
         'password_confirmation' => 'NewSecret123!',
     ])->assertRedirect();
 
     expect(User::where('school_id', 'STU2027001')->first()->must_change_password)->toBeFalse();
+    $this->get('/student/dashboard')->assertOk();
+    expect($studentUser->fresh()->must_change_password)->toBeFalse();
+});
+
+it('rejects client-supplied school IDs when creating or updating student and teacher accounts', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin,
+        'must_change_password' => false,
+    ]);
+
+    $this->actingAs($admin)->get(route('admin.students.create'))
+        ->assertOk()
+        ->assertSee('value="stu0001"', false)
+        ->assertSee('disabled', false)
+        ->assertDontSee('name="school_id"', false);
+    $this->get(route('admin.teachers.create'))
+        ->assertOk()
+        ->assertSee('value="t0001"', false)
+        ->assertSee('disabled', false)
+        ->assertDontSee('name="school_id"', false);
+
+    $studentResponse = $this->actingAs($admin)->post('/admin/students', [
+        'school_id' => 'CUSTOM-STUDENT-ID',
+        'name' => 'Rejected Student',
+        'google_email' => 'rejected.student@example.com',
+        'admission_date' => '2027-01-01',
+    ]);
+    $studentResponse->assertSessionHasErrors('school_id');
+    $this->assertDatabaseMissing('users', ['email' => 'rejected.student@example.com']);
+
+    $teacherResponse = $this->post('/admin/teachers', [
+        'school_id' => 'CUSTOM-TEACHER-ID',
+        'name' => 'Rejected Teacher',
+        'google_email' => 'rejected.teacher@example.com',
+        'hire_date' => '2027-01-01',
+    ]);
+    $teacherResponse->assertSessionHasErrors('school_id');
+    $this->assertDatabaseMissing('users', ['email' => 'rejected.teacher@example.com']);
+
+    $studentUser = User::factory()->create(['role' => UserRole::Student]);
+    $student = Student::create([
+        'user_id' => $studentUser->id,
+        'student_code' => $studentUser->school_id,
+        'admission_date' => '2027-01-01',
+    ]);
+    $studentResponse = $this->put(route('admin.students.update', $student), [
+        'school_id' => 'CHANGED-STUDENT-ID',
+        'name' => 'Existing Student',
+        'academic_status' => 'active',
+        'account_status' => 'active',
+    ]);
+    $studentResponse->assertSessionHasErrors('school_id');
+    expect($studentUser->fresh()->school_id)->toBe($studentUser->school_id);
+
+    $teacherUser = User::factory()->create(['role' => UserRole::Teacher]);
+    $teacher = Teacher::create([
+        'user_id' => $teacherUser->id,
+        'teacher_code' => $teacherUser->school_id,
+        'hire_date' => '2027-01-01',
+    ]);
+    $teacherResponse = $this->put(route('admin.teachers.update', $teacher), [
+        'school_id' => 'CHANGED-TEACHER-ID',
+        'name' => 'Existing Teacher',
+        'employment_status' => 'active',
+        'account_status' => 'active',
+    ]);
+    $teacherResponse->assertSessionHasErrors('school_id');
+    expect($teacherUser->fresh()->school_id)->toBe($teacherUser->school_id);
 });
 
 it('handles enrollment capacity, waitlist, and Google sync jobs', function () {
@@ -421,7 +494,7 @@ it('requires two-step OTP verification on login when enabled', function () {
     $this->assertGuest();
 
     $this->post('/two-factor-challenge', ['code' => $issuedCode])
-        ->assertRedirect('/dashboard');
+        ->assertRedirect('/admin/dashboard');
     $this->assertAuthenticatedAs($user);
 
     $this->post('/two-factor/toggle')->assertRedirect();

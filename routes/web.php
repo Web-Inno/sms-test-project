@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\WebsiteController;
 use App\Http\Controllers\Student;
+use App\Http\Controllers\ThemePreferenceController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Teacher;
 use Illuminate\Support\Facades\Route;
@@ -34,17 +35,14 @@ Route::get('/logout', function () {
 })->middleware('auth')->name('logout.get');
 
 Route::get('/dashboard', function (\Illuminate\Http\Request $request) {
-    return match ($request->user()->role) {
-        \App\Enums\UserRole::Admin => redirect()->route('admin.dashboard'),
-        \App\Enums\UserRole::Teacher => redirect()->route('teacher.dashboard'),
-        \App\Enums\UserRole::Student => redirect()->route('student.dashboard'),
-    };
-})->middleware(['auth', 'active'])->name('dashboard');
+    return redirect()->route($request->user()->role->dashboardRouteName());
+})->middleware(['auth', 'active', 'password.changed'])->name('dashboard');
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/preferences/theme', [ThemePreferenceController::class, 'update'])->name('preferences.theme.update');
 
     // Shared Notifications
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
@@ -52,7 +50,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     // Admin Routes
-    Route::middleware(['role:admin', 'password.changed'])
+    Route::middleware(['role:admin'])
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
@@ -96,7 +94,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 
     // Teacher Routes
-    Route::middleware(['role:teacher', 'password.changed'])
+    Route::middleware(['role:teacher'])
         ->prefix('teacher')
         ->name('teacher.')
         ->group(function () {
@@ -114,7 +112,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         });
 
     // Student Routes
-    Route::middleware(['role:student', 'password.changed'])
+    Route::middleware(['role:student'])
         ->prefix('student')
         ->name('student.')
         ->group(function () {

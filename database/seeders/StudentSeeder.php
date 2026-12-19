@@ -17,18 +17,22 @@ class StudentSeeder extends Seeder
         $level = Level::where('code', 'LVL-1')->first();
         $batch = Batch::where('code', 'B2027')->first();
 
-        $user = User::firstOrCreate(
-            ['school_id' => 'STU001'],
-            [
-                'name' => 'Test Student',
-                'email' => 'student@school.local',
-                'password' => 'password',
-                'role' => UserRole::Student,
-                'status' => UserStatus::Active,
-                'must_change_password' => false,
-                'two_factor_enabled' => false,
-            ]
-        );
+        $user = User::firstOrNew(['school_id' => 'STU001']);
+
+        $user->fill([
+            'name' => 'Test Student',
+            'email' => 'student@school.local',
+            'role' => UserRole::Student,
+            'status' => UserStatus::Active,
+            'must_change_password' => false,
+        ]);
+
+        if (! $user->exists) {
+            $user->password = 'password';
+            $user->two_factor_enabled = false;
+        }
+
+        $user->save();
 
         Student::firstOrCreate(
             ['student_code' => 'STU001'],

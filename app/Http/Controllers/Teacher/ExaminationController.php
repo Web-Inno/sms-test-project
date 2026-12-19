@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Teacher;
 
+use App\Enums\EnrollmentStatus;
+use App\Enums\ExamStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Examination;
 use App\Services\ExamGradingService;
@@ -25,15 +27,25 @@ class ExaminationController extends Controller
             ->latest('exam_date')
             ->paginate(20);
 
-        return view('pages.client.features.teacher.examinations.index', compact('examinations'));
+        return view('clients.teachers.examinations.index', compact('examinations'));
     }
 
     public function show(Examination $examination): View
     {
         $this->authorize('submitMarks', $examination);
-        $examination->load(['classSection.enrollments.student.user', 'results']);
 
-        return view('pages.client.features.teacher.examinations.show', compact('examination'));
+        $examination->load([
+            'classSection.courseOffering.course',
+            'classSection.enrollments' => fn ($query) => $query
+                ->whereIn('status', [EnrollmentStatus::Confirmed, EnrollmentStatus::Completed])
+                ->with('student.user'),
+            'results',
+        ]);
+
+        $resultsByStudent = $examination->results->keyBy('student_id');
+        $isEditable = in_array($examination->status, [ExamStatus::Draft, ExamStatus::Submitted], true);
+
+        return view('clients.teachers.examinations.show', compact('examination', 'resultsByStudent', 'isEditable'));
     }
 
     public function store(Request $request, Examination $examination): RedirectResponse

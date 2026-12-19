@@ -23,11 +23,27 @@ class WebsiteController extends Controller
         $activities = Activity::publishedPublic()->latest('start_at')->limit(4)->get();
         $achievements = Achievement::publishedPublic()->latest('achieved_on')->limit(4)->get();
 
+        $featuredCourses = Course::featuredForHomepage()
+            ->with([
+                'level',
+                'offerings' => fn ($query) => $query
+                    ->openForEnrollment()
+                    ->whereHas('sections', fn ($sectionQuery) => $sectionQuery->where('is_active', true))
+                    ->withCount(['sections as active_sections_count' => fn ($sectionQuery) => $sectionQuery->where('is_active', true)]),
+            ])
+            ->limit(4)
+            ->get();
+
+        $featuredTeachers = Teacher::featuredForHomepage()
+            ->with('user')
+            ->limit(4)
+            ->get();
+
         $view = view()->exists('pages.client.features.public.home')
             ? 'pages.client.features.public.home'
             : 'welcome';
 
-        return view($view, compact('posts', 'activities', 'achievements'));
+        return view($view, compact('posts', 'activities', 'achievements', 'featuredCourses', 'featuredTeachers'));
     }
 
     public function courses(Request $request): View
@@ -43,8 +59,7 @@ class WebsiteController extends Controller
 
     public function teachers(): View
     {
-        $teachers = Teacher::where('is_public', true)
-            ->where('employment_status', 'active')
+        $teachers = Teacher::publicDirectory()
             ->with('user')
             ->paginate(12);
 

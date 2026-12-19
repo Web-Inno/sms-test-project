@@ -13,6 +13,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TeacherController extends Controller
@@ -28,13 +29,15 @@ class TeacherController extends Controller
 
     public function create(): View
     {
-        return view('pages.admin.features.teachers.create');
+        $schoolId = User::generateSchoolId(UserRole::Teacher);
+
+        return view('pages.admin.features.teachers.create', compact('schoolId'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'school_id' => ['required', 'string', 'max:32', 'unique:users,school_id'],
+            'school_id' => ['prohibited'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'google_email' => array_filter([
@@ -48,14 +51,18 @@ class TeacherController extends Controller
             'qualifications' => ['nullable', 'string'],
             'specialization' => ['nullable', 'string', 'max:255'],
             'is_public' => ['boolean'],
+            'is_featured' => ['boolean'],
+            'showcase_order' => ['nullable', 'integer', 'between:1,65535', Rule::requiredIf(fn () => $request->boolean('is_featured'))],
             'temporary_password' => ['nullable', 'string', 'min:6'],
         ]);
 
-        $initialPassword = $validated['temporary_password'] ?? $validated['school_id'];
+        $schoolId = User::generateSchoolId(UserRole::Teacher);
+        $initialPassword = $validated['temporary_password'] ?? $schoolId;
 
-        $teacher = DB::transaction(function () use ($validated, $initialPassword): Teacher {
+        $teacher = DB::transaction(function () use ($request, $validated, $initialPassword): Teacher {
+        $teacher = DB::transaction(function () use ($validated, $initialPassword, $schoolId): Teacher {
             $user = User::create([
-                'school_id' => $validated['school_id'],
+                'school_id' => $schoolId,
                 'name' => $validated['name'],
                 'email' => $validated['email'] ?? $validated['google_email'],
                 'password' => $initialPassword,
@@ -66,12 +73,14 @@ class TeacherController extends Controller
 
             return Teacher::create([
                 'user_id' => $user->id,
-                'teacher_code' => $validated['school_id'],
+                'teacher_code' => $user->school_id,
                 'google_email' => $validated['google_email'],
                 'hire_date' => $validated['hire_date'],
                 'qualifications' => $validated['qualifications'] ?? null,
                 'specialization' => $validated['specialization'] ?? null,
                 'is_public' => $validated['is_public'] ?? true,
+                'is_featured' => $request->boolean('is_featured'),
+                'showcase_order' => $validated['showcase_order'] ?? null,
                 'employment_status' => 'active',
             ]);
         });
@@ -98,12 +107,15 @@ class TeacherController extends Controller
     public function update(Request $request, Teacher $teacher): RedirectResponse
     {
         $validated = $request->validate([
+            'school_id' => ['prohibited'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$teacher->user_id],
             'google_email' => ['nullable', 'email', 'max:255', 'unique:teachers,google_email,'.$teacher->id],
             'qualifications' => ['nullable', 'string'],
             'specialization' => ['nullable', 'string', 'max:255'],
             'is_public' => ['boolean'],
+            'is_featured' => ['boolean'],
+            'showcase_order' => ['nullable', 'integer', 'between:1,65535', Rule::requiredIf(fn () => $request->boolean('is_featured'))],
             'employment_status' => ['required', 'in:active,on_leave,resigned,terminated'],
             'account_status' => ['required', 'in:active,inactive'],
         ]);
@@ -128,6 +140,8 @@ class TeacherController extends Controller
                     'qualifications' => $validated['qualifications'] ?? null,
                     'specialization' => $validated['specialization'] ?? null,
                     'is_public' => $validated['is_public'] ?? $teacher->is_public,
+                    'is_featured' => $request->boolean('is_featured'),
+                    'showcase_order' => $validated['showcase_order'] ?? null,
                     'employment_status' => $validated['employment_status'],
                 ];
 

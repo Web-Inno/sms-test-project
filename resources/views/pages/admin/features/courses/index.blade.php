@@ -25,11 +25,18 @@
                         <p class="text-xs text-slate-500 truncate max-w-xs">{{ $course->short_description }}</p>
                     </td>
                     <td class="px-6 py-4 text-slate-600">{{ $course->level?->name ?? '—' }}</td>
-                    <td class="px-6 py-4 text-slate-600">{{ $course->duration_weeks ? $course->duration_weeks . ' wks' : '—' }}</td>
+                    <td class="px-6 py-4 text-slate-600">{{ $course->durationLabel() ?? '—' }}</td>
                     <td class="px-6 py-4">
-                        <x-admin.badge :tone="$course->is_published ? 'success' : 'neutral'">
-                            {{ $course->is_published ? 'Published' : 'Draft' }}
-                        </x-admin.badge>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <x-admin.badge :tone="$course->is_published ? 'success' : 'neutral'">
+                                {{ $course->is_published ? 'Published' : 'Draft' }}
+                            </x-admin.badge>
+                            @if ($course->is_featured)
+                                <x-admin.badge tone="info">
+                                    Featured{{ $course->showcase_order ? ' #'.$course->showcase_order : '' }}
+                                </x-admin.badge>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-6 py-4 text-right space-x-2">
                         <a href="{{ route('admin.courses.show', $course) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">View</a>

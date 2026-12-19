@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Enums\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
 use App\Models\CourseOffering;
@@ -24,14 +25,33 @@ class CourseEnrollmentController extends Controller
             'title'
         )->paginate(12)->withQueryString();
 
-        return view('pages.client.features.student.courses.index', compact('offerings'));
+        return view('clients.students.courses.index', compact('offerings'));
     }
 
-    public function show(CourseOffering $offering): View
+    public function show(Request $request, CourseOffering $offering): View
     {
-        $offering->load(['course', 'batch', 'sections.teachers.user']);
+        $offering->load(['course.prerequisites', 'batch', 'sections.teachers.user']);
 
-        return view('pages.client.features.student.courses.show', compact('offering'));
+        $student = $request->user()->student;
+        $sectionIds = $offering->sections->pluck('id');
+
+        $enrollments = $student
+            ? $student->enrollments()
+                ->whereIn('class_section_id', $sectionIds)
+                ->get()
+                ->keyBy('class_section_id')
+            : collect();
+
+        $confirmedCounts = $sectionIds->isEmpty()
+            ? collect()
+            : Enrollment::query()
+                ->whereIn('class_section_id', $sectionIds)
+                ->where('status', EnrollmentStatus::Confirmed)
+                ->selectRaw('class_section_id, count(*) as total')
+                ->groupBy('class_section_id')
+                ->pluck('total', 'class_section_id');
+
+        return view('clients.students.courses.show', compact('offering', 'enrollments', 'confirmedCounts'));
     }
 
     public function store(Request $request, ClassSection $section): RedirectResponse

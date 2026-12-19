@@ -123,7 +123,9 @@ erDiagram
 | `short_description` | `text` | |
 | `syllabus` | `longText` | Nullable |
 | `learning_outcomes` | `text` | Nullable |
-| `duration_weeks` | `unsignedSmallInteger` | Nullable |
+| `duration_value` | `unsignedSmallInteger` | Nullable; approximate catalog duration value (e.g. `12`, `6`, `2`) |
+| `duration_unit` | `string(10)` | Nullable; enum: `day`, `week`, `month`, `year` |
+| `duration_days` | `unsignedInteger` | Nullable; derived from `duration_value` × unit days (cached for comparisons) |
 | `thumbnail_path` | `string` | Nullable |
 | `is_published` | `boolean` | Default `false` (visible on public website) |
 | `timestamps` | `created_at`, `updated_at` | |
@@ -147,6 +149,8 @@ erDiagram
 | `approval_mode` | `string(20)` | Enum: `auto`, `admin` (default `auto`) |
 | `enrollment_opens_at` | `timestamp` | Nullable |
 | `enrollment_closes_at` | `timestamp` | Nullable |
+| `starts_at` | `timestamp` | Nullable; actual offering start date |
+| `ends_at` | `timestamp` | Nullable; actual offering end date |
 | `is_published` | `boolean` | Default `false` |
 | `timestamps` | `created_at`, `updated_at` | |
 

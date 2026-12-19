@@ -45,7 +45,7 @@
                         <span class="w-2 h-2 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500"></span>
                         Purpose &amp; Direction
                     </span>
-                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:from-cyan-200 dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent">
+                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
                         Mission &amp; Vision
                     </h2>
                 </div>
@@ -98,7 +98,7 @@
                         <span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-400 to-indigo-500"></span>
                         Our Heritage
                     </span>
-                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:from-cyan-200 dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent">
+                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
                         {{ $historyPage?->title ?? 'School History' }}
                     </h2>
                     <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -146,7 +146,7 @@
                         <span class="w-2 h-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500"></span>
                         Hall of Excellence
                     </span>
-                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:from-cyan-200 dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent">
+                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
                         Achievements
                     </h2>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Celebrating student awards, national competitions, and notable academic milestones.</p>
@@ -205,7 +205,7 @@
                         <span class="w-2 h-2 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500"></span>
                         Help Center
                     </span>
-                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:from-cyan-200 dark:via-sky-200 dark:to-indigo-200 bg-clip-text text-transparent">
+                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
                         Frequently Asked Questions
                     </h2>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Quick answers regarding school accounts, course enrollment, and attendance policies.</p>

@@ -21,12 +21,17 @@ class ClassMaterialController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('pages.client.features.teacher.materials.index', compact('materials'));
+        return view('clients.teachers.materials.index', compact('materials'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('pages.client.features.teacher.materials.create');
+        $teacher = $request->user()->teacher;
+        $sections = $teacher
+            ? $teacher->classSections()->with('courseOffering.course')->orderBy('name')->get()
+            : collect();
+
+        return view('clients.teachers.materials.create', compact('sections'));
     }
 
     public function store(Request $request): RedirectResponse

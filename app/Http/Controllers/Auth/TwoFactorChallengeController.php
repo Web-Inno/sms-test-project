@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\PostAuthenticationRedirector;
 use App\Services\TwoFactorOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class TwoFactorChallengeController extends Controller
         return view('pages.client.features.auth.two_factor_challenge');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, PostAuthenticationRedirector $redirector): RedirectResponse
     {
         $validated = $request->validate([
             'code' => ['required', 'digits:6'],
@@ -60,7 +61,7 @@ class TwoFactorChallengeController extends Controller
 
         AuditLogger::log('two_factor_verified', $user);
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return $redirector->redirect($request, $user);
     }
 
     public function resend(Request $request): RedirectResponse

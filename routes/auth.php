@@ -41,7 +41,7 @@ Route::middleware('guest')->group(function () {
         ->name('two-factor.resend');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 

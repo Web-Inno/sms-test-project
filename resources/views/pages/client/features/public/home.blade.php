@@ -346,6 +346,109 @@
                 
             </div>
         </section>
+
+        @if (($featuredCourses ?? collect())->isNotEmpty())
+            <section id="featured-courses" class="bg-white/40 backdrop-blur-md border border-white/60 rounded-3xl p-6 shadow-sm mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Featured Courses</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">Curated published courses currently open for enrollment.</p>
+                    </div>
+                    <a href="{{ route('public.courses') }}" class="text-sm font-semibold text-sky-600 hover:text-indigo-600 transition-colors">View all courses &rarr;</a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    @foreach ($featuredCourses as $course)
+                        @php
+                            $openOffering = $course->offerings->first();
+                        @endphp
+                        <article class="bg-white/55 backdrop-blur-sm border border-white/80 rounded-2xl p-5 shadow-sm hover:shadow-md hover:bg-white/70 transition-all duration-200 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700">{{ $course->code }}</span>
+                                    @if ($course->level)
+                                        <span class="text-slate-500 truncate">{{ $course->level->name }}</span>
+                                    @endif
+                                </div>
+                                <h3 class="mt-3 text-base font-bold text-slate-800 leading-snug">{{ $course->title }}</h3>
+                                <p class="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-3">{{ $course->short_description }}</p>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-600">
+                                <span>{{ $course->durationLabel() ?? 'Flexible' }}</span>
+                                @if ($openOffering)
+                                    <span class="font-semibold text-emerald-700">Open Now</span>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        @if (($featuredTeachers ?? collect())->isNotEmpty())
+            <section id="featured-educators" class="bg-white/40 backdrop-blur-md border border-white/60 rounded-3xl p-6 shadow-sm mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Featured Educators</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">Meet selected faculty members leading our academic programs.</p>
+                    </div>
+                    <a href="{{ route('public.teachers') }}" class="text-sm font-semibold text-sky-600 hover:text-indigo-600 transition-colors">View all educators &rarr;</a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    @foreach ($featuredTeachers as $teacher)
+                        <article class="bg-white/55 backdrop-blur-sm border border-white/80 rounded-2xl p-5 shadow-sm hover:shadow-md hover:bg-white/70 transition-all duration-200 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-500 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                        {{ \Illuminate\Support\Str::of($teacher->user?->name ?? 'T')->explode(' ')->take(2)->map(fn ($part) => \Illuminate\Support\Str::substr($part, 0, 1))->implode('') }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="text-base font-bold text-slate-800 leading-snug truncate">{{ $teacher->user?->name }}</h3>
+                                        @if ($teacher->specialization)
+                                            <p class="text-xs text-sky-700 font-medium truncate">{{ $teacher->specialization }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                @if ($teacher->qualifications)
+                                    <p class="mt-3 text-sm text-slate-600 leading-relaxed line-clamp-3">{{ $teacher->qualifications }}</p>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        @if (($posts ?? collect())->isNotEmpty())
+            <section id="news" class="bg-white/40 backdrop-blur-md border border-white/60 rounded-3xl p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">News &amp; Announcements</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">Latest updates from the campus.</p>
+                    </div>
+                    <a href="{{ route('public.news') }}" class="text-sm font-semibold text-sky-600 hover:text-indigo-600 transition-colors">View all &rarr;</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach ($posts as $post)
+                        <article class="bg-white/55 backdrop-blur-sm border border-white/80 rounded-2xl p-5 shadow-sm hover:shadow-md hover:bg-white/70 transition-all duration-200 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700">{{ ucfirst($post->type?->value ?? 'news') }}</span>
+                                    <span>{{ ($post->publish_at ?? $post->created_at)->format('M d, Y') }}</span>
+                                </div>
+                                <h3 class="mt-3 text-base font-bold text-slate-800 leading-snug">{{ $post->title }}</h3>
+                                @if ($post->summary)
+                                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ $post->summary }}</p>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </main>
 
     

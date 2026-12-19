@@ -6,8 +6,8 @@
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <x-admin.form-field label="School ID" name="school_id" required>
-                    <x-admin.input id="school_id" name="school_id" value="{{ old('school_id') }}" placeholder="TCH2027001" required />
+                <x-admin.form-field label="School ID" name="school_id" hint="Assigned automatically and cannot be changed.">
+                    <x-admin.input id="school_id" value="{{ $schoolId }}" disabled />
                 </x-admin.form-field>
 
                 <x-admin.form-field label="Full Name" name="name" required>
@@ -44,6 +44,14 @@
             </x-admin.form-field>
 
             <x-admin.checkbox name="is_public" label="Show on Public Faculty Directory" :checked="true" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <x-admin.checkbox name="is_featured" label="Feature on homepage" description="Show in the Featured Educators row when public and actively employed." :checked="false" />
+
+                <x-admin.form-field label="Showcase Display Order" name="showcase_order">
+                    <x-admin.input id="showcase_order" name="showcase_order" type="number" min="1" max="65535" value="{{ old('showcase_order') }}" placeholder="1" />
+                </x-admin.form-field>
+            </div>
 
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-admin.button variant="secondary" :href="route('admin.teachers.index')">Cancel</x-admin.button>

@@ -28,7 +28,8 @@ class CourseSeeder extends Seeder
                 'title' => 'Web Development',
                 'slug' => 'web-development',
                 'short_description' => 'Learn HTML, CSS, JavaScript, and Laravel from scratch.',
-                'duration_weeks' => 24,
+                'duration_value' => 24,
+                'duration_unit' => 'week',
                 'is_published' => true,
             ]
         );
@@ -41,6 +42,8 @@ class CourseSeeder extends Seeder
                 'approval_mode' => 'auto',
                 'enrollment_opens_at' => now()->subDays(7),
                 'enrollment_closes_at' => now()->addMonths(2),
+                'starts_at' => now()->addMonths(2),
+                'ends_at' => now()->addMonths(8),
                 'is_published' => true,
             ]
         );
