@@ -3,6 +3,8 @@
 ])
 
 @php
+    $themePreference = Auth::user()?->resolvedThemePreference() ?? 'system';
+
     $navGroups = [
         [
             'label' => 'Overview',
@@ -79,13 +81,18 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+      data-theme-portal="admin"
+      data-theme-preference="{{ $themePreference }}"
+      @class(['dark' => $themePreference === 'dark'])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title }} — {{ config('app.name', 'Horizon Academy') }}</title>
+
+    <x-theme-init portal="admin" :preference="$themePreference" :update-url="route('preferences.theme.update')" />
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|figtree:400,500,600&display=swap" rel="stylesheet" />
@@ -134,6 +141,15 @@
              class="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-xs lg:hidden"></div>
 
         <!-- Left Sidebar -->
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+               class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-64 shrink-0 transition-transform duration-200 ease-out flex flex-col justify-between px-4 py-6 bg-[#e9edf4]/90 dark:bg-[#0f172a]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-r border-white/40 lg:border-r-0">
+            <!-- Brand -->
+            <div class="flex items-center justify-between px-2 mb-5">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#9896c4] via-[#b4b7cf] to-[#8ea4b8] p-1.5 shadow-sm flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
         <aside :class="[
                    sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                    sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-64'
@@ -235,6 +251,11 @@
                 @endforeach
             </nav>
 
+            <!-- Bottom User & Quick Exit -->
+            <div class="pt-4 mt-3 border-t border-white/60 space-y-1.5">
+                <div class="px-1.5 pb-2">
+                    <x-theme-toggle :preference="$themePreference" />
+                </div>
             <div class="shrink-0 space-y-1 border-t border-slate-200 px-3 py-3">
                 <a href="{{ route('public.home') }}"
                    @mouseenter="if (sidebarCollapsed) showSidebarTooltip($event, 'Public Website')"

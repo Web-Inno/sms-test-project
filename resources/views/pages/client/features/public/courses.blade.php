@@ -85,8 +85,8 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                                                 </svg>
                                             </span>
-                                            @if ($course->duration_weeks)
-                                                <span>Duration: <strong class="text-slate-800">{{ $course->duration_weeks }} weeks</strong></span>
+                                            @if ($course->durationLabel())
+                                                <span>Duration: <strong class="text-slate-800">{{ $course->durationLabel() }}</strong></span>
                                             @else
                                                 <span>Structured Cohort</span>
                                             @endif

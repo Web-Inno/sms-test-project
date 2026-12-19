@@ -13,6 +13,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TeacherController extends Controller
@@ -50,12 +51,15 @@ class TeacherController extends Controller
             'qualifications' => ['nullable', 'string'],
             'specialization' => ['nullable', 'string', 'max:255'],
             'is_public' => ['boolean'],
+            'is_featured' => ['boolean'],
+            'showcase_order' => ['nullable', 'integer', 'between:1,65535', Rule::requiredIf(fn () => $request->boolean('is_featured'))],
             'temporary_password' => ['nullable', 'string', 'min:6'],
         ]);
 
         $schoolId = User::generateSchoolId(UserRole::Teacher);
         $initialPassword = $validated['temporary_password'] ?? $schoolId;
 
+        $teacher = DB::transaction(function () use ($request, $validated, $initialPassword): Teacher {
         $teacher = DB::transaction(function () use ($validated, $initialPassword, $schoolId): Teacher {
             $user = User::create([
                 'school_id' => $schoolId,
@@ -75,6 +79,8 @@ class TeacherController extends Controller
                 'qualifications' => $validated['qualifications'] ?? null,
                 'specialization' => $validated['specialization'] ?? null,
                 'is_public' => $validated['is_public'] ?? true,
+                'is_featured' => $request->boolean('is_featured'),
+                'showcase_order' => $validated['showcase_order'] ?? null,
                 'employment_status' => 'active',
             ]);
         });
@@ -108,6 +114,8 @@ class TeacherController extends Controller
             'qualifications' => ['nullable', 'string'],
             'specialization' => ['nullable', 'string', 'max:255'],
             'is_public' => ['boolean'],
+            'is_featured' => ['boolean'],
+            'showcase_order' => ['nullable', 'integer', 'between:1,65535', Rule::requiredIf(fn () => $request->boolean('is_featured'))],
             'employment_status' => ['required', 'in:active,on_leave,resigned,terminated'],
             'account_status' => ['required', 'in:active,inactive'],
         ]);
@@ -132,6 +140,8 @@ class TeacherController extends Controller
                     'qualifications' => $validated['qualifications'] ?? null,
                     'specialization' => $validated['specialization'] ?? null,
                     'is_public' => $validated['is_public'] ?? $teacher->is_public,
+                    'is_featured' => $request->boolean('is_featured'),
+                    'showcase_order' => $validated['showcase_order'] ?? null,
                     'employment_status' => $validated['employment_status'],
                 ];
 

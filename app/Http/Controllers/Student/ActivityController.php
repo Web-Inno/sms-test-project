@@ -24,7 +24,14 @@ class ActivityController extends Controller
             'desc'
         )->paginate(12)->withQueryString();
 
-        return view('pages.client.features.student.activities.index', compact('activities'));
+        $student = $request->user()->student;
+        $registrationStates = $student
+            ? $activities->getCollection()->mapWithKeys(fn (Activity $activity) => [
+                $activity->id => $activity->registrationEligibility($student),
+            ])
+            : collect();
+
+        return view('clients.students.activities.index', compact('activities', 'registrationStates'));
     }
 
     public function store(Request $request, Activity $activity): RedirectResponse
@@ -38,36 +45,14 @@ class ActivityController extends Controller
             DB::transaction(function () use ($activity, $student): void {
                 $activity = Activity::query()->lockForUpdate()->findOrFail($activity->id);
 
-                if ($activity->stage !== ActivityStage::Pre || ! $activity->is_published) {
-                    throw new DomainException('Registration is closed for this activity.');
-                }
+                $eligibility = $activity->registrationEligibility($student);
 
-                if (! in_array($activity->target_audience, ['all', 'students'], true)) {
-                    throw new DomainException('You are not eligible to register for this activity.');
-                }
-
-                $alreadyRegistered = ActivityRegistration::query()
-                    ->where('activity_id', $activity->id)
-                    ->where('student_id', $student->id)
-                    ->exists();
-
-                if ($alreadyRegistered) {
+                if ($eligibility['registered']) {
                     return;
                 }
 
-                $deadline = $activity->registration_deadline ?? $activity->start_at;
-                if ($deadline && now()->greaterThan($deadline)) {
-                    throw new DomainException('Registration deadline has passed.');
-                }
-
-                if ($activity->max_participants !== null) {
-                    $registeredCount = ActivityRegistration::query()
-                        ->where('activity_id', $activity->id)
-                        ->count();
-
-                    if ($registeredCount >= $activity->max_participants) {
-                        throw new DomainException('Activity has reached maximum capacity.');
-                    }
+                if (! $eligibility['allowed']) {
+                    throw new DomainException($eligibility['reason'] ?? 'Registration is not available for this activity.');
                 }
 
                 ActivityRegistration::create([

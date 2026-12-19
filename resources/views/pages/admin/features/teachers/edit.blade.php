@@ -52,6 +52,14 @@
 
             <x-admin.checkbox name="is_public" label="Show on Public Faculty Directory" :checked="$teacher->is_public" />
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <x-admin.checkbox name="is_featured" label="Feature on homepage" description="Show in the Featured Educators row when public and actively employed." :checked="$teacher->is_featured" />
+
+                <x-admin.form-field label="Showcase Display Order" name="showcase_order">
+                    <x-admin.input id="showcase_order" name="showcase_order" type="number" min="1" max="65535" value="{{ old('showcase_order', $teacher->showcase_order) }}" placeholder="1" />
+                </x-admin.form-field>
+            </div>
+
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-admin.button variant="secondary" :href="route('admin.teachers.show', $teacher)">Cancel</x-admin.button>
                 <x-admin.button type="submit">Update Teacher</x-admin.button>

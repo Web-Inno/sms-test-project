@@ -33,6 +33,6 @@ class TimetableController extends Controller
             ->limit(20)
             ->get();
 
-        return view('pages.client.features.student.timetable.index', compact('entries', 'upcomingSessions'));
+        return view('clients.students.timetable.index', compact('entries', 'upcomingSessions'));
     }
 }

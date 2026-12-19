@@ -29,6 +29,16 @@
                 </x-admin.form-field>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <x-admin.form-field label="Course Starts" name="starts_at">
+                    <x-admin.input id="starts_at" name="starts_at" type="datetime-local" value="{{ old('starts_at', $offering->starts_at?->format('Y-m-d\TH:i')) }}" />
+                </x-admin.form-field>
+
+                <x-admin.form-field label="Course Ends" name="ends_at">
+                    <x-admin.input id="ends_at" name="ends_at" type="datetime-local" value="{{ old('ends_at', $offering->ends_at?->format('Y-m-d\TH:i')) }}" />
+                </x-admin.form-field>
+            </div>
+
             <x-admin.checkbox name="is_published" label="Published for Enrollment" :checked="$offering->is_published" />
 
             <div class="flex items-center justify-end gap-3 pt-2">

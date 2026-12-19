@@ -23,7 +23,7 @@ class ClassMaterialController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('pages.client.features.student.materials.index', compact('materials'));
+        return view('clients.students.materials.index', compact('materials'));
     }
 
     public function show(ClassMaterial $material): View
@@ -31,6 +31,8 @@ class ClassMaterialController extends Controller
         $this->authorize('view', $material->classSection);
         abort_if($material->published_at !== null && $material->published_at->isFuture(), 404);
 
-        return view('pages.client.features.student.materials.show', compact('material'));
+        $material->load('classSection.courseOffering.course');
+
+        return view('clients.students.materials.show', compact('material'));
     }
 }

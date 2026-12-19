@@ -39,6 +39,12 @@ class CourseOfferingController extends Controller
             'approval_mode' => ['required', 'in:auto,admin'],
             'enrollment_opens_at' => ['nullable', 'date', 'after_or_equal:today'],
             'enrollment_closes_at' => ['nullable', 'date', 'after_or_equal:enrollment_opens_at'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => array_filter([
+                'nullable',
+                'date',
+                $request->filled('starts_at') ? 'after_or_equal:starts_at' : null,
+            ]),
             'is_published' => ['boolean'],
         ]);
 
@@ -66,6 +72,12 @@ class CourseOfferingController extends Controller
             'approval_mode' => ['required', 'in:auto,admin'],
             'enrollment_opens_at' => ['nullable', 'date'],
             'enrollment_closes_at' => ['nullable', 'date', 'after_or_equal:enrollment_opens_at'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => array_filter([
+                'nullable',
+                'date',
+                $request->filled('starts_at') ? 'after_or_equal:starts_at' : null,
+            ]),
             'is_published' => ['boolean'],
         ]);
 

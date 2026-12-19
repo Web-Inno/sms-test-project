@@ -17,31 +17,13 @@
 
     <title>{{ $pageTitle }} — {{ $siteName }}</title>
 
+    {{-- Public pages stay light and never initialize role-portal themes. --}}
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
 
-    <style>
-        
-        body {
-            background:
-                linear-gradient(
-                    120deg,
-                    #9AF4FC 0%,
-                    #C9DEFB 35%,
-                    #BFCFFA 65%,
-                    #A8F2D5 100%
-                );
-            background-repeat: no-repeat;
-            background-size: 300% 300%;
-            background-position: 0% 50%;
-            background-attachment: fixed;
-        }
-
-    </style>
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans text-slate-800 bg-slate-50 antialiased min-h-screen flex flex-col">
+<body class="font-sans text-slate-800 public-canvas antialiased min-h-screen flex flex-col">
     <x-navbar />
 
     <!-- Main Content -->

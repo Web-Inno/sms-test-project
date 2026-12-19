@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,8 @@ class CourseOffering extends Model
         'approval_mode',
         'enrollment_opens_at',
         'enrollment_closes_at',
+        'starts_at',
+        'ends_at',
         'is_published',
     ];
 
@@ -24,6 +27,8 @@ class CourseOffering extends Model
         return [
             'enrollment_opens_at' => 'datetime',
             'enrollment_closes_at' => 'datetime',
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
             'is_published' => 'boolean',
         ];
     }
@@ -46,6 +51,16 @@ class CourseOffering extends Model
     public function sections(): HasMany
     {
         return $this->hasMany(ClassSection::class);
+    }
+
+    public function scopeOpenForEnrollment(Builder $query): Builder
+    {
+        $now = now();
+
+        return $query
+            ->where('is_published', true)
+            ->where(fn (Builder $q) => $q->whereNull('enrollment_opens_at')->orWhere('enrollment_opens_at', '<=', $now))
+            ->where(fn (Builder $q) => $q->whereNull('enrollment_closes_at')->orWhere('enrollment_closes_at', '>=', $now));
     }
 
     public function isEnrollmentOpen(): bool

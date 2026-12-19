@@ -10,6 +10,9 @@
             <div>
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Overview</h2>
                 <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">{{ $course->short_description }}</p>
+                @if ($course->durationLabel())
+                    <p class="mt-2 text-sm text-slate-600">Duration: <strong class="text-slate-800">{{ $course->durationLabel() }}</strong></p>
+                @endif
             </div>
             @if ($course->syllabus)
                 <div>

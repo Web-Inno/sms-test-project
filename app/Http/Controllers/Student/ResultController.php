@@ -23,15 +23,15 @@ class ResultController extends Controller
                 ->paginate(20)
             : collect();
 
-        return view('pages.client.features.student.results.index', compact('results'));
+        return view('clients.students.results.index', compact('results'));
     }
 
     public function show(ExamResult $result): View
     {
         $this->authorize('view', $result);
-        $result->load(['examination.classSection.courseOffering.course', 'examination.batch']);
+        $result->load(['examination.classSection.courseOffering.course', 'examination.batch', 'student.user']);
 
-        return view('pages.client.features.student.results.show', compact('result'));
+        return view('clients.students.results.show', compact('result'));
     }
 
     public function download(ExamResult $result): StreamedResponse

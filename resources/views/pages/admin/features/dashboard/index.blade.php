@@ -14,7 +14,7 @@
     </div>
 
     <!-- Hero Highlight Card (Sample-inspired) -->
-    <div class="relative overflow-hidden rounded-3xl glass-panel p-6 sm:p-7 mb-7 bg-gradient-to-r from-white/75 via-[#f4f5f9]/70 to-[#dde2ec]/75">
+    <div class="relative overflow-hidden rounded-3xl glass-panel p-6 sm:p-7 mb-7 bg-gradient-to-r from-white/75 via-[#f4f5f9]/70 to-[#dde2ec]/75 dark:from-[#1e293b]/75 dark:via-[#0f172a]/70 dark:to-[#0f172a]/75">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="max-w-xl">
                 <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
