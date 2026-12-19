@@ -393,6 +393,7 @@ if (document.readyState === 'loading') {
             const moonIcon = document.getElementById('theme-icon-moon');
 
             const syncToggleState = (isDark) => {
+                document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
                 toggleBtn.setAttribute('aria-pressed', String(isDark));
                 toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
                 toggleBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
@@ -424,52 +425,57 @@ if (document.readyState === 'loading') {
         const carouselNext = document.getElementById('carousel-next');
         const carouselDots = document.querySelectorAll('.carousel-dot');
         const totalSlides = carouselDots.length;
-        let currentSlide = 0;
-        let autoSlideTimer = null;
 
-        function goToSlide(index) {
-            currentSlide = (index + totalSlides) % totalSlides;
-            carouselTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+        if (carousel && carouselTrack && carouselPrev && carouselNext && totalSlides > 0) {
+            let currentSlide = 0;
+            let autoSlideTimer = null;
 
-            carouselDots.forEach((dot, i) => {
-                const isActive = i === currentSlide;
-                dot.classList.toggle('w-7', isActive);
-                dot.classList.toggle('bg-sky-500', isActive);
-                dot.classList.toggle('w-2.5', !isActive);
-                dot.classList.toggle('bg-white/80', !isActive);
-            });
-        }
+            function goToSlide(index) {
+                currentSlide = (index + totalSlides) % totalSlides;
+                carouselTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
 
-        function startAutoSlide() {
-            stopAutoSlide();
-            autoSlideTimer = setInterval(() => goToSlide(currentSlide + 1), 5000);
-        }
-
-        function stopAutoSlide() {
-            if (autoSlideTimer) {
-                clearInterval(autoSlideTimer);
-                autoSlideTimer = null;
+                carouselDots.forEach((dot, i) => {
+                    const isActive = i === currentSlide;
+                    dot.classList.toggle('w-7', isActive);
+                    dot.classList.toggle('bg-sky-500', isActive);
+                    dot.classList.toggle('dark:bg-cyan-400', isActive);
+                    dot.classList.toggle('w-2.5', !isActive);
+                    dot.classList.toggle('bg-white/80', !isActive);
+                    dot.classList.toggle('dark:bg-slate-600', !isActive);
+                });
             }
-        }
 
-        carouselPrev.addEventListener('click', () => {
-            goToSlide(currentSlide - 1);
-            startAutoSlide();
-        });
+            function startAutoSlide() {
+                stopAutoSlide();
+                autoSlideTimer = setInterval(() => goToSlide(currentSlide + 1), 5000);
+            }
 
-        carouselNext.addEventListener('click', () => {
-            goToSlide(currentSlide + 1);
-            startAutoSlide();
-        });
+            function stopAutoSlide() {
+                if (autoSlideTimer) {
+                    clearInterval(autoSlideTimer);
+                    autoSlideTimer = null;
+                }
+            }
 
-        carouselDots.forEach((dot) => {
-            dot.addEventListener('click', () => {
-                goToSlide(Number(dot.dataset.slide));
+            carouselPrev.addEventListener('click', () => {
+                goToSlide(currentSlide - 1);
                 startAutoSlide();
             });
-        });
 
-        carousel.addEventListener('mouseenter', stopAutoSlide);
-        carousel.addEventListener('mouseleave', startAutoSlide);
+            carouselNext.addEventListener('click', () => {
+                goToSlide(currentSlide + 1);
+                startAutoSlide();
+            });
 
-        startAutoSlide();
+            carouselDots.forEach((dot) => {
+                dot.addEventListener('click', () => {
+                    goToSlide(Number(dot.dataset.slide));
+                    startAutoSlide();
+                });
+            });
+
+            carousel.addEventListener('mouseenter', stopAutoSlide);
+            carousel.addEventListener('mouseleave', startAutoSlide);
+
+            startAutoSlide();
+        }
