@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\ActivityRegistration;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -34,7 +35,11 @@ class ActivityController extends Controller
             'category' => ['nullable', 'string', 'max:50'],
             'stage' => ['required', 'in:pre,post'],
             'visibility' => ['required', 'in:private,public'],
-            'start_at' => ['required', 'date', 'after_or_equal:today'],
+            'start_at' => array_filter([
+                'required',
+                'date',
+                $request->input('stage') === 'pre' ? 'after_or_equal:today' : null,
+            ]),
             'end_at' => ['nullable', 'date', 'after_or_equal:start_at'],
             'venue' => ['nullable', 'string', 'max:255'],
             'registration_deadline' => ['nullable', 'date', 'before_or_equal:start_at'],
@@ -80,6 +85,13 @@ class ActivityController extends Controller
             'is_published' => ['boolean'],
         ]);
 
+        $registeredCount = $activity->registrations()->count();
+        if ($validated['max_participants'] !== null && (int) $validated['max_participants'] < $registeredCount) {
+            return back()
+                ->withErrors(['max_participants' => "Maximum participants cannot be lower than the {$registeredCount} existing registration(s)."])
+                ->withInput();
+        }
+
         $activity->update($validated);
 
         return redirect()->route('admin.activities.show', $activity)->with('status', 'activity-updated');
@@ -113,11 +125,19 @@ class ActivityController extends Controller
             return back()->withErrors(['attendance' => 'Attendance can only be marked for registered participants.']);
         }
 
+        if ($activity->start_at && $activity->start_at->isFuture()) {
+            return back()->withErrors(['attendance' => 'Attendance cannot be marked before the activity starts.']);
+        }
+
         foreach ($validated['attendance'] as $row) {
             ActivityRegistration::where('activity_id', $activity->id)
                 ->where('student_id', $row['student_id'])
                 ->update(['attended' => $row['attended']]);
         }
+
+        AuditLogger::log('activity_attendance_marked', $activity, null, [
+            'count' => count($validated['attendance']),
+        ]);
 
         return redirect()->route('admin.activities.show', $activity)->with('status', 'activity-attendance-updated');
     }

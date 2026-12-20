@@ -84,9 +84,13 @@ class Activity extends Model
             return ['allowed' => false, 'reason' => 'You are not eligible to register for this activity.', 'registered' => false];
         }
 
-        $alreadyRegistered = $this->registrations()
-            ->where('student_id', $student->id)
-            ->exists();
+        if ($student->academic_status !== 'active') {
+            return ['allowed' => false, 'reason' => 'Only active students can register for activities.', 'registered' => false];
+        }
+
+        $alreadyRegistered = $this->relationLoaded('registrations')
+            ? $this->registrations->contains(fn (ActivityRegistration $r) => (int) $r->student_id === (int) $student->id)
+            : $this->registrations()->where('student_id', $student->id)->exists();
 
         if ($alreadyRegistered) {
             return ['allowed' => false, 'reason' => null, 'registered' => true];
@@ -98,7 +102,9 @@ class Activity extends Model
         }
 
         if ($this->max_participants !== null) {
-            $registeredCount = $this->registrations()->count();
+            $registeredCount = $this->registrations_count !== null
+                ? (int) $this->registrations_count
+                : $this->registrations()->count();
 
             if ($registeredCount >= $this->max_participants) {
                 return ['allowed' => false, 'reason' => 'Activity has reached maximum capacity.', 'registered' => false];

@@ -7,7 +7,7 @@
         </table>
     </div>
     @if ($items && method_exists($items, 'hasPages') && $items->hasPages())
-        <div class="px-6 py-4 border-t border-white/70 bg-white/35">
+        <div class="px-4 sm:px-6 py-3 sm:py-4 border-t border-white/70 bg-white/35 overflow-x-auto">
             {{ $items->links() }}
         </div>
     @endif

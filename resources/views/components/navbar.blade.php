@@ -1,5 +1,5 @@
 @php
-    $siteName = $siteSettings?->site_name ?: 'SchoolMS';
+    $siteName = $siteSettings?->site_name ?: config('app.name', 'SchoolMS');
     $icons = [
         'home' => 'm2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25',
         'courses' => 'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
@@ -26,17 +26,17 @@
 <header class="sticky top-2 z-50 px-4 sm:px-6 mt-2">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <!-- Separate Rounded Brand / Logo Pill -->
-            <a href="{{ route('public.home') }}" style="--enter-delay: 0ms;" class="nav-enter-up group inline-flex items-center gap-2.5 bg-white/60 dark:bg-slate-900/65 backdrop-blur-xl border border-white/85 dark:border-cyan-300/20 shadow-sm rounded-full px-4 sm:px-5 py-1.5 shrink-0 hover:bg-white/80 dark:hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 transition-all duration-200">
+            <a href="{{ route('public.home') }}" style="--enter-delay: 0ms;" class="nav-enter-up group inline-flex min-w-0 max-w-[60vw] sm:max-w-none items-center gap-2 sm:gap-2.5 bg-white/60 dark:bg-slate-900/65 backdrop-blur-xl border border-white/85 dark:border-cyan-300/20 shadow-sm rounded-full px-3 sm:px-5 py-1.5 shrink hover:bg-white/80 dark:hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 transition-all duration-200">
                 @if ($siteSettings?->logo_path)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($siteSettings->logo_path) }}" alt="{{ $siteName }}" class="w-8 h-8 rounded-full object-cover shadow-sm group-hover:scale-105 transition-transform duration-200">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($siteSettings->logo_path) }}" alt="{{ $siteName }}" class="w-8 h-8 shrink-0 rounded-full object-cover shadow-sm group-hover:scale-105 transition-transform duration-200">
                 @else
-                    <span class="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200">
+                    <span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342" />
                         </svg>
                     </span>
                 @endif
-                <span class="bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 dark:from-cyan-300 dark:via-sky-400 dark:to-indigo-400 bg-clip-text text-transparent text-lg sm:text-xl font-extrabold font-sans tracking-tight">{{ $siteName }}</span>
+                <span class="truncate bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 dark:from-cyan-300 dark:via-sky-400 dark:to-indigo-400 bg-clip-text text-transparent text-base sm:text-xl font-extrabold font-sans tracking-tight">{{ $siteName }}</span>
             </a>
 
             <div class="flex items-center gap-2 sm:gap-2.5">
@@ -114,7 +114,7 @@
                     </div>
 
                     <!-- Mobile Navigation Drawer -->
-                    <div id="mobile-menu" class="hidden md:hidden absolute right-0 top-full mt-3 w-64 bg-white dark:bg-slate-900/95 backdrop-blur-xl border border-white/85 dark:border-cyan-300/20 shadow-xl rounded-3xl p-3 flex flex-col gap-1 z-50">
+                    <div id="mobile-menu" class="hidden md:hidden absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900/95 backdrop-blur-xl border border-white/85 dark:border-cyan-300/20 shadow-xl rounded-3xl p-3 flex flex-col gap-1 z-50">
                         @foreach ($primaryLinks as $link)
                             <x-nav-link
                                 variant="mobile"

@@ -599,6 +599,7 @@ it('handles activity registration rules and registered-only attendance', functio
         'attendance' => [['student_id' => $student2->id, 'attended' => true]],
     ])->assertSessionHasErrors('attendance');
 
+    $activity->update(['start_at' => now()->subHour()]);
     $this->actingAs($admin)->post("/admin/activities/{$activity->id}/attendance", [
         'attendance' => [['student_id' => $student->id, 'attended' => true]],
     ])->assertRedirect();

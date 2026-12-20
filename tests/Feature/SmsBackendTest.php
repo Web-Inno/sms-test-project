@@ -665,6 +665,7 @@ it('supports class materials, result csv download, activity attendance, integrat
         'registered_at' => now(),
     ]);
 
+    $activity->update(['start_at' => now()->subHour()]);
     $this->actingAs($admin)->post("/admin/activities/{$activity->id}/attendance", [
         'attendance' => [['student_id' => $student->id, 'attended' => true]],
     ])->assertRedirect();

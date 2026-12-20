@@ -45,7 +45,11 @@ class ClassSessionController extends Controller
             'status' => ['required', 'in:scheduled,completed,cancelled,rescheduled'],
             'session_date' => ['nullable', 'date'],
             'start_time' => ['nullable', 'date_format:H:i'],
-            'end_time' => ['nullable', 'date_format:H:i', 'after:start_time'],
+            'end_time' => array_filter([
+                'nullable',
+                'date_format:H:i',
+                $request->filled('start_time') ? 'after:start_time' : null,
+            ]),
             'cancellation_reason' => ['nullable', 'string', 'max:255'],
         ]);
 

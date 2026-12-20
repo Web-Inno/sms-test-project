@@ -24,13 +24,46 @@ class TimetableConflictService
         $startTime = strlen($data['start_time']) === 5 ? $data['start_time'].':00' : $data['start_time'];
         $endTime = strlen($data['end_time']) === 5 ? $data['end_time'].':00' : $data['end_time'];
 
-        $section = ClassSection::query()->findOrFail($data['class_section_id']);
+        $section = ClassSection::query()->with('courseOffering.batch')->findOrFail($data['class_section_id']);
+
+        if (! $section->is_active) {
+            throw new DomainException('Cannot schedule a timetable entry for an inactive class section.');
+        }
+
+        if ($section->delivery_mode === DeliveryMode::Video) {
+            throw new DomainException('Video-only class sections do not support recurring live timetable schedules.');
+        }
+
+        if ($section->delivery_mode === DeliveryMode::Online && empty($data['meeting_url']) && empty($section->meeting_url)) {
+            throw new DomainException('Provide a meeting URL for an online timetable entry.');
+        }
+
         $roomId = ! empty($data['room_id']) ? (int) $data['room_id'] : null;
         $this->rooms->assertTimetableRoom($section, $roomId);
+
+        $effectiveFrom = \Carbon\Carbon::parse($data['effective_from'])->startOfDay();
+        $effectiveUntil = \Carbon\Carbon::parse($data['effective_until'])->startOfDay();
+        $offering = $section->courseOffering;
+        $batch = $offering?->batch;
+
+        $rangeStart = ($offering?->starts_at ?? $batch?->start_date)?->copy()->startOfDay();
+        $rangeEnd = ($offering?->ends_at ?? $batch?->end_date)?->copy()->startOfDay();
+
+        if ($rangeStart && $effectiveFrom->lt($rangeStart)) {
+            throw new DomainException('Schedule start date cannot be earlier than the course offering/batch start date ('.$rangeStart->toDateString().').');
+        }
+
+        if ($rangeEnd && $effectiveUntil->gt($rangeEnd)) {
+            throw new DomainException('Schedule end date cannot be later than the course offering/batch end date ('.$rangeEnd->toDateString().').');
+        }
 
         $teacher = Teacher::query()->with('user')->find($data['teacher_id']);
         if (! $teacher || $teacher->employment_status !== 'active' || ! $teacher->user?->isActive()) {
             throw new DomainException('Only active teachers can be scheduled.');
+        }
+
+        if ($section->teachingAssignments()->exists() && ! $section->teachingAssignments()->where('teacher_id', $teacher->id)->exists()) {
+            throw new DomainException('The selected teacher is not assigned to this class section.');
         }
 
         $baseQuery = TimetableEntry::query()
@@ -51,6 +84,30 @@ class TimetableConflictService
 
         if ((clone $baseQuery)->where('class_section_id', $data['class_section_id'])->exists()) {
             throw new DomainException('Class section already has an overlapping schedule.');
+        }
+
+        // Check ad-hoc or rescheduled class sessions within the date range.
+        $targetDay = (int) $data['day_of_week'];
+        $conflictingSessions = ClassSession::query()
+            ->when($ignoreEntryId, fn ($q) => $q->where(fn ($sub) => $sub->whereNull('timetable_entry_id')->orWhere('timetable_entry_id', '!=', $ignoreEntryId)))
+            ->whereDate('session_date', '>=', $effectiveFrom->toDateString())
+            ->whereDate('session_date', '<=', $effectiveUntil->toDateString())
+            ->where('status', '!=', SessionStatus::Cancelled)
+            ->where('start_time', '<', $endTime)
+            ->where('end_time', '>', $startTime)
+            ->get(['id', 'session_date', 'teacher_id', 'room_id', 'class_section_id'])
+            ->filter(fn (ClassSession $s) => $s->session_date->dayOfWeek === $targetDay);
+
+        if ($conflictingSessions->contains(fn (ClassSession $s) => (int) $s->teacher_id === (int) $teacher->id)) {
+            throw new DomainException('Teacher already has a scheduled class session at this time.');
+        }
+
+        if ($roomId && $conflictingSessions->contains(fn (ClassSession $s) => (int) $s->room_id === $roomId)) {
+            throw new DomainException('Classroom already has a scheduled class session at this time.');
+        }
+
+        if ($conflictingSessions->contains(fn (ClassSession $s) => (int) $s->class_section_id === (int) $section->id)) {
+            throw new DomainException('Class section already has a scheduled class session at this time.');
         }
     }
 

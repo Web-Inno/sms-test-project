@@ -2,7 +2,7 @@
 @php
     $siteName = $siteSettings?->site_name ?: 'SchoolMS';
 @endphp
-<footer class="max-w-7xl mx-auto px-6 pb-8 pt-2">
+<footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2">
     <div data-reveal style="--reveal-delay: 80ms;" class="reveal-up bg-white/45 dark:bg-slate-900/50 backdrop-blur-md border border-white/70 dark:border-cyan-300/20 rounded-3xl p-6 sm:p-8 shadow-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>

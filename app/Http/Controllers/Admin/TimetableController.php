@@ -68,12 +68,16 @@ class TimetableController extends Controller
             return back()->withErrors(['schedule' => $e->getMessage()])->withInput();
         }
 
-        $entry = TimetableEntry::create($validated);
-        AuditLogger::log('timetable_created', $entry);
+        $entry = DB::transaction(function () use ($validated): TimetableEntry {
+            $entry = TimetableEntry::create($validated);
+            AuditLogger::log('timetable_created', $entry);
 
-        if ($entry->is_published) {
-            $this->conflictService->generateSessionsForEntry($entry);
-        }
+            if ($entry->is_published) {
+                $this->conflictService->generateSessionsForEntry($entry);
+            }
+
+            return $entry;
+        });
 
         return redirect()->route('admin.timetables.show', $entry)->with('status', 'timetable-created');
     }
@@ -92,8 +96,12 @@ class TimetableController extends Controller
             ->when($timetable->room_id, fn ($query, $roomId) => $query->orWhere('id', $roomId))
             ->orderBy('code')
             ->get();
-        $sections = ClassSection::with('courseOffering.course')->get();
-        $teachers = Teacher::with('user')->get();
+        $sections = ClassSection::with('courseOffering.course')
+            ->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $timetable->class_section_id))
+            ->get();
+        $teachers = Teacher::with('user')
+            ->where(fn ($query) => $query->where('employment_status', 'active')->orWhere('id', $timetable->teacher_id))
+            ->get();
 
         return view('pages.admin.features.timetables.edit', compact('timetable', 'rooms', 'sections', 'teachers'));
     }

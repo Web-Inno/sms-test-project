@@ -71,7 +71,19 @@
 
                     <div>
                         @if ($state['registered'])
-                            <p class="text-xs font-semibold text-emerald-700">You are registered for this activity.</p>
+                            <div class="flex items-center justify-between gap-3">
+                                <p class="text-xs font-semibold text-emerald-700">You are registered for this activity.</p>
+                                @if (! $activity->start_at || $activity->start_at->isFuture())
+                                    <form method="POST" action="{{ route('student.activities.unregister', $activity) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="text-xs font-semibold text-rose-600 hover:text-rose-700 transition">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         @elseif ($state['allowed'])
                             <form method="POST" action="{{ route('student.activities.register', $activity) }}">
                                 @csrf

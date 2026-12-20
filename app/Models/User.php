@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'school_id',
         'name',
         'email',
+        'avatar_path',
         'password',
         'role',
         'status',
@@ -115,5 +117,14 @@ class User extends Authenticatable
         return in_array($this->theme_preference, ['light', 'dark', 'system'], true)
             ? $this->theme_preference
             : 'system';
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->avatar_path);
     }
 }

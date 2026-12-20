@@ -108,20 +108,37 @@ it('shows only eligible featured courses and teachers on the homepage', function
     makeShowcaseTeacher('On Leave Teacher', ['employment_status' => 'on_leave', 'showcase_order' => 2]);
     makeShowcaseTeacher('Resigned Teacher', ['employment_status' => 'resigned', 'showcase_order' => 2]);
 
-    $this->get('/')
-        ->assertOk()
+    $response = $this->get('/')->assertOk();
+    $html = $response->getContent();
+    $featuredCoursesSection = strstr(strstr($html, 'id="featured-courses"'), '</section>', true);
+    $featuredEducatorsSection = strstr(strstr($html, 'id="featured-educators"'), '</section>', true);
+
+    expect($featuredCoursesSection)
+        ->toContain('Eligible Computing')
+        ->not->toContain('Not Featured Course')
+        ->not->toContain('Unpublished Draft Course')
+        ->not->toContain('Unpublished Offering Course')
+        ->not->toContain('Future Offering Course')
+        ->not->toContain('Closed Offering Course')
+        ->not->toContain('Inactive Section Course')
+        ->not->toContain('No Offering Course');
+
+    expect($featuredEducatorsSection)
+        ->toContain('Dr. Eligible Ada')
+        ->not->toContain('Not Featured Teacher')
+        ->not->toContain('Private Teacher')
+        ->not->toContain('On Leave Teacher')
+        ->not->toContain('Resigned Teacher');
+
+    $response
         ->assertSee('Featured Courses')
-        ->assertSee('Eligible Computing')
-        ->assertDontSee('Not Featured Course')
+        ->assertSee('Featured Educators')
         ->assertDontSee('Unpublished Draft Course')
         ->assertDontSee('Unpublished Offering Course')
         ->assertDontSee('Future Offering Course')
         ->assertDontSee('Closed Offering Course')
         ->assertDontSee('Inactive Section Course')
         ->assertDontSee('No Offering Course')
-        ->assertSee('Featured Educators')
-        ->assertSee('Dr. Eligible Ada')
-        ->assertDontSee('Not Featured Teacher')
         ->assertDontSee('Private Teacher')
         ->assertDontSee('On Leave Teacher')
         ->assertDontSee('Resigned Teacher');
@@ -142,13 +159,28 @@ it('orders featured courses and teachers by showcase_order with stable tie-break
 
     $response = $this->get('/')->assertOk();
 
+    $html = $response->getContent();
+    $featuredCoursesSection = strstr(strstr($html, 'id="featured-courses"'), '</section>', true);
+    $featuredEducatorsSection = strstr(strstr($html, 'id="featured-educators"'), '</section>', true);
+
+    expect($featuredCoursesSection)->toContain($cFirstA->title)
+        ->and($featuredCoursesSection)->toContain($cFirstB->title)
+        ->and($featuredCoursesSection)->toContain($cSecond->title)
+        ->and($featuredCoursesSection)->toContain($cThird->title)
+        ->and($featuredCoursesSection)->not->toContain($cFifth->title);
+
     $response->assertSeeInOrder([
         $cFirstA->title,
         $cFirstB->title,
         $cSecond->title,
         $cThird->title,
     ]);
-    $response->assertDontSee($cFifth->title);
+
+    expect($featuredEducatorsSection)->toContain($tFirstA->user->name)
+        ->and($featuredEducatorsSection)->toContain($tFirstB->user->name)
+        ->and($featuredEducatorsSection)->toContain($tSecond->user->name)
+        ->and($featuredEducatorsSection)->toContain($tThird->user->name)
+        ->and($featuredEducatorsSection)->not->toContain($tFifth->user->name);
 
     $response->assertSeeInOrder([
         $tFirstA->user->name,

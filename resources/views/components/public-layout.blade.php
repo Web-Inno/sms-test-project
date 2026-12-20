@@ -69,7 +69,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans text-slate-800 dark:text-slate-100 public-canvas antialiased min-h-screen flex flex-col">
+<body class="font-sans text-slate-800 dark:text-slate-100 public-canvas antialiased min-h-screen flex flex-col overflow-x-clip">
     <x-navbar />
 
     <!-- Main Content -->

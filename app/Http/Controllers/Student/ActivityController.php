@@ -16,15 +16,19 @@ class ActivityController extends Controller
 {
     public function index(Request $request): View
     {
-        $activities = $this->applySort(
-            Activity::visibleTo($request->user())->where('stage', ActivityStage::Pre),
-            $request,
-            'title',
-            'start_at',
-            'desc'
-        )->paginate(12)->withQueryString();
-
         $student = $request->user()->student;
+
+        $query = Activity::visibleTo($request->user())
+            ->where('stage', ActivityStage::Pre)
+            ->withCount('registrations')
+            ->when($student, fn ($q) => $q->with([
+                'registrations' => fn ($rq) => $rq->where('student_id', $student->id),
+            ]));
+
+        $activities = $this->applySort($query, $request, 'title', 'start_at', 'desc')
+            ->paginate(12)
+            ->withQueryString();
+
         $registrationStates = $student
             ? $activities->getCollection()->mapWithKeys(fn (Activity $activity) => [
                 $activity->id => $activity->registrationEligibility($student),
@@ -41,13 +45,17 @@ class ActivityController extends Controller
             abort(403, 'Student profile required.');
         }
 
+        $alreadyRegistered = false;
+
         try {
-            DB::transaction(function () use ($activity, $student): void {
+            DB::transaction(function () use ($activity, $student, &$alreadyRegistered): void {
                 $activity = Activity::query()->lockForUpdate()->findOrFail($activity->id);
 
                 $eligibility = $activity->registrationEligibility($student);
 
                 if ($eligibility['registered']) {
+                    $alreadyRegistered = true;
+
                     return;
                 }
 
@@ -65,6 +73,31 @@ class ActivityController extends Controller
             return back()->withErrors(['activity' => $e->getMessage()]);
         }
 
-        return redirect()->route('student.activities.index')->with('status', 'activity-registered');
+        return redirect()
+            ->route('student.activities.index')
+            ->with('status', $alreadyRegistered ? 'already-registered' : 'activity-registered');
+    }
+
+    public function destroy(Request $request, Activity $activity): RedirectResponse
+    {
+        $student = $request->user()->student;
+        if (! $student || ! $request->user()->isActive()) {
+            abort(403, 'Student profile required.');
+        }
+
+        if ($activity->start_at && $activity->start_at->isPast()) {
+            return back()->withErrors(['activity' => 'Cannot cancel registration after the activity has started.']);
+        }
+
+        $deleted = ActivityRegistration::query()
+            ->where('activity_id', $activity->id)
+            ->where('student_id', $student->id)
+            ->delete();
+
+        if (! $deleted) {
+            return back()->withErrors(['activity' => 'You are not registered for this activity.']);
+        }
+
+        return redirect()->route('student.activities.index')->with('status', 'activity-unregistered');
     }
 }

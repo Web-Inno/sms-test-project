@@ -7,6 +7,7 @@
     $isStudent = $role === 'student';
     $dashboardRoute = $isStudent ? 'student.dashboard' : 'teacher.dashboard';
     $themePreference = Auth::user()?->resolvedThemePreference() ?? 'system';
+    $siteName = $siteSettings?->site_name ?: config('app.name', 'SchoolMS');
 
     $navGroups = $isStudent
         ? [
@@ -53,9 +54,7 @@
         ];
 
     $portalLabel = $isStudent ? 'Student Portal' : 'Teacher Portal';
-    $brandGradient = $isStudent
-        ? 'from-indigo-400/80 to-slate-500/80'
-        : 'from-emerald-400/80 to-teal-600/80';
+    $brandGradient = 'from-cyan-400 via-sky-500 to-indigo-500';
     $notificationsSupported = \Illuminate\Support\Facades\Route::has('notifications.index')
         && \Illuminate\Support\Facades\View::exists('pages.client.features.notifications.index');
 @endphp
@@ -70,7 +69,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title }} — {{ config('app.name', 'Horizon Academy') }}</title>
+    <title>{{ $title }} — {{ $siteName }}</title>
 
     <x-theme-init :portal="$role" :preference="$themePreference" :update-url="route('preferences.theme.update')" />
 
@@ -80,21 +79,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased text-slate-900 glass-canvas min-h-screen">
-    <div x-data="{ sidebarOpen: false }" class="min-h-screen flex flex-col lg:flex-row">
+    <div x-data="{ sidebarOpen: false }" class="min-h-screen flex flex-col lg:flex-row overflow-x-clip">
         <!-- Mobile Header -->
-        <div class="lg:hidden sticky top-0 z-30 glass-panel border-b border-white/70 px-4 py-3 flex items-center justify-between">
+        <div class="lg:hidden sticky top-0 z-30 glass-panel border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
             <a href="{{ route($dashboardRoute) }}" class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-gradient-to-br {{ $brandGradient }} flex items-center justify-center text-white shadow-sm">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                    </svg>
+                <span class="w-8 h-8 overflow-hidden rounded-full bg-gradient-to-br {{ $brandGradient }} flex items-center justify-center text-white shadow-sm">
+                    <x-site-logo :alt="$siteName" class="h-full w-full object-cover" />
                 </span>
-                <span class="font-bold text-slate-900 tracking-tight">{{ config('app.name', 'Academy SMS') }}</span>
+                <span class="bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 dark:from-cyan-300 dark:via-sky-400 dark:to-indigo-400 bg-clip-text text-transparent font-extrabold tracking-tight">{{ $siteName }}</span>
             </a>
 
             <button type="button" @click="sidebarOpen = !sidebarOpen"
-                    class="p-2 rounded-full bg-white/80 text-slate-700 shadow-sm border border-white"
+                    class="p-2 rounded-full bg-slate-50/80 text-slate-700 shadow-sm border border-slate-200/80"
                     aria-label="Toggle Menu">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -108,18 +104,15 @@
 
         <!-- Left Sidebar -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-64 shrink-0 transition-transform duration-200 ease-out flex flex-col justify-between px-4 py-6 bg-[#e9edf4]/90 dark:bg-[#0f172a]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-r border-white/40 lg:border-r-0">
+               class="portal-sidebar fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen h-dvh w-64 max-w-[85vw] shrink-0 transition-transform duration-200 ease-out flex flex-col justify-between px-4 py-6 text-slate-800">
             <!-- Brand -->
             <div class="flex items-center justify-between px-2 mb-5">
                 <a href="{{ route($dashboardRoute) }}" class="flex items-center gap-3 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br {{ $brandGradient }} p-1.5 shadow-sm flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                        </svg>
+                    <div class="w-9 h-9 overflow-hidden rounded-full bg-gradient-to-br {{ $brandGradient }} shadow-sm flex items-center justify-center">
+                        <x-site-logo :alt="$siteName" class="h-full w-full object-cover" />
                     </div>
                     <div>
-                        <span class="block text-base font-bold tracking-tight text-slate-900 leading-none">{{ config('app.name', 'Horizon SMS') }}</span>
+                        <span class="block text-base font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 dark:from-cyan-300 dark:via-sky-400 dark:to-indigo-400 bg-clip-text text-transparent leading-none">{{ $siteName }}</span>
                         <span class="block text-[11px] font-medium text-slate-500 mt-1">{{ $portalLabel }}</span>
                     </div>
                 </a>
@@ -143,8 +136,8 @@
                                 <li>
                                     <a href="{{ route($item['route']) }}"
                                        @if ($isActive) aria-current="page" @endif
-                                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all duration-150 {{ $isActive ? 'glass-pill-active text-slate-900 font-semibold' : 'text-slate-600 font-medium hover:bg-white/50 hover:text-slate-900' }}">
-                                        <x-admin.nav-icon :name="$item['icon']" class="w-4 h-4 shrink-0 {{ $isActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all duration-150 {{ $isActive ? 'portal-nav-active font-semibold' : 'text-slate-600 font-medium hover:bg-slate-100/70 hover:text-slate-900' }}">
+                                        <x-admin.nav-icon :name="$item['icon']" class="w-4 h-4 shrink-0 {{ $isActive ? 'text-sky-600 dark:text-cyan-300' : 'text-slate-500' }}" />
                                         <span class="truncate">{{ $item['label'] }}</span>
                                     </a>
                                 </li>
@@ -155,10 +148,7 @@
             </nav>
 
             <!-- Bottom User & Quick Exit -->
-            <div class="pt-4 mt-3 border-t border-white/60 space-y-1.5">
-                <div class="px-1.5 pb-2">
-                    <x-theme-toggle :preference="$themePreference" />
-                </div>
+            <div class="pt-4 mt-3 border-t border-slate-200/60 space-y-1.5">
                 @if ($notificationsSupported)
                     <a href="{{ route('notifications.index') }}"
                        class="flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-white/55 hover:text-slate-900 transition">
@@ -169,34 +159,19 @@
                     </a>
                 @endif
                 <a href="{{ route('public.home') }}"
-                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-white/55 hover:text-slate-900 transition">
+                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-slate-100/70 hover:text-sky-600 transition">
                     <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
                     <span>Public Website</span>
                 </a>
-                <a href="{{ route('profile.edit') }}"
-                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-white/55 hover:text-slate-900 transition">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    <span class="truncate">{{ Auth::user()->name }}</span>
-                </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                            class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-rose-600 hover:bg-rose-50/80 transition text-left">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                        <span>Sign Out</span>
-                    </button>
-                </form>
             </div>
         </aside>
 
         <!-- Main Workspace -->
         <div class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+            <x-portal-header :title="$title" :portal-label="$portalLabel" :preference="$themePreference" />
+
             <main class="min-w-0 max-w-6xl">
                 @if (session('status'))
                     <div role="status" class="mb-5 glass-panel rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border-emerald-200/80 bg-emerald-50/70 text-emerald-900 text-sm">

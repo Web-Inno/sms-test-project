@@ -128,6 +128,7 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
             Route::resource('materials', Student\ClassMaterialController::class)->only(['index', 'show']);
             Route::get('/activities', [Student\ActivityController::class, 'index'])->name('activities.index');
             Route::post('/activities/{activity}/register', [Student\ActivityController::class, 'store'])->name('activities.register');
+            Route::delete('/activities/{activity}/register', [Student\ActivityController::class, 'destroy'])->name('activities.unregister');
             Route::get('/video-lessons', [Student\VideoLessonController::class, 'index'])->name('video-lessons.index');
             Route::get('/video-lessons/{videoLesson}', [Student\VideoLessonController::class, 'show'])->name('video-lessons.show');
             Route::post('/video-lessons/{videoLesson}/complete', [Student\VideoLessonController::class, 'store'])->name('video-lessons.complete');

@@ -33,6 +33,10 @@ class SessionSchedulingService
             $newStart = $this->normaliseTime($data['start_time'] ?? $session->start_time);
             $newEnd = $this->normaliseTime($data['end_time'] ?? $session->end_time);
 
+            if ($newEnd <= $newStart) {
+                throw new DomainException('Session end time must be after start time.');
+            }
+
             $dateTimeChanged = $newDate !== $session->session_date->toDateString()
                 || $newStart !== $this->normaliseTime($session->start_time)
                 || $newEnd !== $this->normaliseTime($session->end_time);

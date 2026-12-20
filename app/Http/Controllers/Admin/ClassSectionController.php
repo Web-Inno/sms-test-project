@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\DeliveryMode;
+use App\Enums\EnrollmentStatus;
+use App\Enums\SessionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
 use App\Models\CourseOffering;
@@ -9,6 +12,7 @@ use App\Models\Room;
 use App\Services\RoomAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -92,10 +96,37 @@ class ClassSectionController extends Controller
             'is_active' => ['boolean'],
         ]);
 
+        $confirmedCount = $section->enrollments()
+            ->where('status', EnrollmentStatus::Confirmed)
+            ->count();
+
+        if ((int) $validated['capacity'] < $confirmedCount) {
+            return back()
+                ->withErrors(['capacity' => "Section capacity cannot be lower than the {$confirmedCount} confirmed enrollment(s)."])
+                ->withInput();
+        }
+
         $candidate = $section->replicate()->fill($validated);
         $this->rooms->assertSectionRoom($candidate, $validated['room_id'] ?? null, $currentRoomId);
 
-        $section->update($validated);
+        DB::transaction(function () use ($section, $validated, $currentRoomId): void {
+            $section->update($validated);
+
+            $newRoomId = $section->room_id;
+            if ($section->delivery_mode === DeliveryMode::InCampus && (int) ($newRoomId ?? 0) !== (int) ($currentRoomId ?? 0)) {
+                $section->timetableEntries()->update(['room_id' => $newRoomId]);
+
+                $roomName = $newRoomId ? Room::query()->whereKey($newRoomId)->value('name') : null;
+                $section->classSessions()
+                    ->where('status', SessionStatus::Scheduled)
+                    ->whereDate('session_date', '>=', today())
+                    ->doesntHave('attendanceRecords')
+                    ->update([
+                        'room_id' => $newRoomId,
+                        'room_name' => $roomName,
+                    ]);
+            }
+        });
 
         return redirect()->route('admin.sections.show', $section)->with('status', 'section-updated');
     }

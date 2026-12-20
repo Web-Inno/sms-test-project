@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\EnrollmentStatus;
+use App\Enums\SessionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\Activity;
+use App\Models\ClassSection;
 use App\Models\CmsPage;
 use App\Models\ContactMessage;
 use App\Models\Course;
 use App\Models\Faq;
 use App\Models\Post;
+use App\Models\Room;
+use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,11 +44,39 @@ class WebsiteController extends Controller
             ->limit(4)
             ->get();
 
+        $activeSections = ClassSection::query()
+            ->where('is_active', true)
+            ->whereHas('courseOffering', fn ($query) => $query
+                ->openForEnrollment()
+                ->whereHas('course', fn ($courseQuery) => $courseQuery->where('is_published', true))
+            )
+            ->with([
+                'courseOffering.course',
+                'teachers.user',
+                'room',
+                'timetableEntries',
+            ])
+            ->withCount([
+                'enrollments as confirmed_enrollments_count' => fn ($query) => $query->where('status', EnrollmentStatus::Confirmed),
+                'classSessions as total_sessions_count' => fn ($query) => $query->where('status', '!=', SessionStatus::Cancelled),
+                'classSessions as completed_sessions_count' => fn ($query) => $query->where('status', SessionStatus::Completed),
+            ])
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        $stats = [
+            'students' => Student::where('academic_status', 'active')->count(),
+            'teachers' => Teacher::publicDirectory()->count(),
+            'courses' => Course::where('is_published', true)->count(),
+            'rooms' => Room::where('is_active', true)->count(),
+        ];
+
         $view = view()->exists('pages.client.features.public.home')
             ? 'pages.client.features.public.home'
             : 'welcome';
 
-        return view($view, compact('posts', 'activities', 'achievements', 'featuredCourses', 'featuredTeachers'));
+        return view($view, compact('posts', 'activities', 'achievements', 'featuredCourses', 'featuredTeachers', 'activeSections', 'stats'));
     }
 
     public function courses(Request $request): View

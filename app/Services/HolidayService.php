@@ -99,6 +99,24 @@ class HolidayService
                 ))
                 ->get()
                 ->each(function (ClassSession $session): void {
+                    $hasConflict = ClassSession::query()
+                        ->whereKeyNot($session->id)
+                        ->whereDate('session_date', $session->session_date->toDateString())
+                        ->where('status', '!=', SessionStatus::Cancelled)
+                        ->where('start_time', '<', $session->end_time)
+                        ->where('end_time', '>', $session->start_time)
+                        ->where(function ($query) use ($session): void {
+                            $query->where('teacher_id', $session->teacher_id);
+                            if ($session->room_id) {
+                                $query->orWhere('room_id', $session->room_id);
+                            }
+                        })
+                        ->exists();
+
+                    if ($hasConflict) {
+                        return;
+                    }
+
                     $old = ['status' => $session->status->value];
                     $session->update([
                         'status' => SessionStatus::Scheduled,
@@ -108,6 +126,7 @@ class HolidayService
                 });
 
             TimetableEntry::query()
+                ->where('is_published', true)
                 ->whereDate('effective_from', '<=', $date->toDateString())
                 ->whereDate('effective_until', '>=', $date->toDateString())
                 ->where('day_of_week', $date->dayOfWeek)
